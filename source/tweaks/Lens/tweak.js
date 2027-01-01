@@ -236,37 +236,34 @@ function pressed() {
 if (!Panel || typeof __jinsb === "undefined") {
   log('turn on "Stay without jinsb" in the settings: Lens needs it');
 } else {
-  // Which of these exist at all on this iOS (as a class), so the log says what is really there instead of guessing.
-  for (const name of [
-    "VolumeControl", "SBVolumeUpHardwareButton", "SBVolumeDownHardwareButton",
-    "SBVolumeUpHardwareButtonActions", "SBVolumeDownHardwareButtonActions",
-    "SBHardwareButton", "SBHardwareButtonSystem", "AVSystemController",
-    "SBLockHardwareButton", "SBLockHardwareButtonActions",
-  ]) {
-    log("Lens probe: class " + name + " " + (cls(name) ? "exists" : "MISSING"));
+  // SBLockHardwareButton and SBLockHardwareButtonActions exist on this iOS (confirmed), but not under the
+  // selector names tried before. Dump their real methods so the right one can be read straight from the log.
+  function dump(name, filter) {
+    try {
+      const c = cls(name);
+      if (!c) { log("Lens dump: " + name + " missing"); return; }
+      const text = String(c._shortMethodDescription() || "");
+      const all = text.split("\n");
+      const hit = all.filter(l => filter.test(l));
+      log("Lens dump " + name + " (" + hit.length + " of " + all.length + " lines):\n" + hit.join("\n"));
+    } catch (e) {
+      log("Lens dump " + name + " failed: " + String(e));
+    }
   }
+  dump("SBLockHardwareButton", /down|Down|press|Press|initial|Initial|up|Up|click|Click/);
+  dump("SBLockHardwareButtonActions", /down|Down|press|Press|initial|Initial|up|Up|action|Action/);
+  dump("AVSystemController", /olume|utton/);
 
   let hooked = 0, tried = [];
   for (const [name, selector] of [
-    ["VolumeControl", "increaseVolume"],
-    ["VolumeControl", "decreaseVolume"],
-    ["SBVolumeUpHardwareButton", "initialButtonDown:"],
-    ["SBVolumeDownHardwareButton", "initialButtonDown:"],
-    ["SBVolumeUpHardwareButtonActions", "performInitialButtonDownActions"],
-    ["SBVolumeDownHardwareButtonActions", "performInitialButtonDownActions"],
-    ["SBVolumeUpHardwareButtonActions", "performButtonDownActions"],
-    ["SBVolumeDownHardwareButtonActions", "performButtonDownActions"],
-    ["SBHardwareButton", "buttonDown:"],
-    ["SBHardwareButton", "_buttonDown:"],
+    ["SBLockHardwareButton", "initialButtonDown:"],
+    ["SBLockHardwareButtonActions", "performInitialButtonDownActions"],
   ]) {
     const ok = hook(name, selector, (self, orig) => { pressed(); return orig(); });
     tried.push(name + " " + selector + ": " + (ok ? "hooked" : "failed"));
     if (ok) hooked++;
   }
-  log("Lens: volume button methods hooked: " + hooked + "\n" + tried.join("\n"));
-  if (!hooked) {
-    try { notice("Lens: could not find a volume button method on this iOS.\nCheck the jinsb log for \"Lens probe\"."); } catch (e) { }
-  }
+  log("Lens: button methods hooked: " + hooked + " (expected 0 again here - this version is only for reading the dump above)\n" + tried.join("\n"));
 
   onSwitch(state => {
     on = state;
