@@ -24,13 +24,32 @@ const stateFor = bundle => read(STATE)[bundle] || { active: "default" };
 const setState = (bundle, state) => write(STATE, bundle, state);
 
 // ---- boxes ----
+// Asked for from the Tweaks app, boxes need a window of their own to show above it (`over`).
+let over = false, host = null;
+function hideHost() {
+  if (host) host.setHidden_(true);
+  host = null;
+}
 function present(alert) {
   const list = views("SBIconListView")[0];
-  if (list) list.window().rootViewController().presentViewController_animated_completion_(alert, true, null);
+  if (!list) return;
+  let window = list.window();
+  if (over) {
+    hideHost();
+    host = cls("UIWindow").alloc().initWithWindowScene_(window.windowScene());
+    host.setWindowLevel_(1100);
+    host.setRootViewController_(cls("UIViewController").alloc().init());
+    host.setHidden_(false);
+    window = host;
+  }
+  window.rootViewController().presentViewController_animated_completion_(alert, true, null);
 }
 const box = (title, message, style) => cls("UIAlertController").alertControllerWithTitle_message_preferredStyle_(title, message, style);
 function button(alert, title, style, run) {
-  const handler = run ? callback(() => after(0.3, () => safely(title, run))) : null;
+  const handler = callback(() => {
+    hideHost();                                               // an empty window would swallow every touch
+    if (run) after(0.3, () => safely(title, run));
+  });
   alert.addAction_(cls("UIAlertAction").actionWithTitle_style_handler_(title, style, handler));
 }
 function safely(what, fn) {
@@ -140,6 +159,7 @@ function launch(bundle, id) {
   present(wait);
   const done = then => {
     wait.dismissViewControllerAnimated_completion_(false, null);
+    hideHost();
     after(0.4, then);
   };
   close(bundle);
@@ -200,11 +220,50 @@ function choose(bundle, appName) {
   present(alert);
 }
 
+// ---- from the Tweaks app ----
+// Its page can do one thing that reaches here: copy a text. Only these three are acted on, and none of them
+// changes any data without a further tap.
+const OFF = "emr09.containers.off", COMMAND = "emr09tweaks:containers";
+const enabled = () => !defaults().boolForKey_(OFF);
+
+function pickApp() {
+  const mine = Object.keys(read(STORE));
+  const apps = cls("SBApplicationController").sharedInstance().allApplications()
+    .map(app => ({ bundle: String(app.bundleIdentifier()), name: String(app.displayName()) }))
+    .filter(app => !app.bundle.startsWith("com.apple."))
+    .sort((a, b) => mine.includes(b.bundle) - mine.includes(a.bundle) || a.name.localeCompare(b.name));
+  const alert = box("Containers", "Choose an app. Unofficial custom version.", 0);
+  for (const app of apps) button(alert, (mine.includes(app.bundle) ? "● " : "") + app.name, 0, () => choose(app.bundle, app.name));
+  button(alert, "Cancel", 1);
+  present(alert);
+}
+
+function setEnabled(value) {
+  defaults().setBool_forKey_(!value, OFF);
+  defaults().synchronize();
+  const alert = box("Containers " + (value ? "on" : "off"), value ? "Long press an app to use it." : "Apps stay on the data they have now.", 1);
+  button(alert, "OK", 1);
+  present(alert);
+}
+
+function command() {
+  const text = String(cls("UIPasteboard").generalPasteboard().string() || "");
+  if (!text.startsWith(COMMAND)) return;                      // anything else is not ours to look at
+  const what = text.slice(COMMAND.length + 1).split(":")[0];
+  over = true;
+  safely("the request of the Tweaks app", () => {
+    if (what === "on" || what === "off") setEnabled(what === "on");
+    else if (what === "manage" && enabled()) pickApp();
+    else if (what === "manage") setEnabled(false);
+  });
+}
+if (typeof onPost === "function") onPost("com.apple.pasteboard.notify.changed", command);
+
 // ---- the long press menu of apps ----
 const MENU = "SBHIconViewApplicationShortcutsContextMenuProvider";
 hook(MENU, "effectiveApplicationShortcutItemsForIconView:", (self, orig, view) => {
   const items = orig() || [], icon = view.icon();
-  if (!icon || !icon.isApplicationIcon()) return;
+  if (!enabled() || !icon || !icon.isApplicationIcon()) return;
   const entry = cls("SBSApplicationShortcutItem").alloc().init();
   entry.setType_(ITEM);
   entry.setLocalizedTitle_("Containers");
@@ -214,7 +273,7 @@ hook(MENU, "effectiveApplicationShortcutItemsForIconView:", (self, orig, view) =
 hook(MENU, "shouldActivateApplicationShortcutItem:atIndex:forIconView:", (self, orig, item, index, view) => {
   if (String(item.type()) !== ITEM) return orig();
   const icon = view.icon(), bundle = String(icon.applicationBundleID()), name = String(icon.displayName());
-  after(0.4, () => safely("showing the containers", () => choose(bundle, name)));
+  after(0.4, () => safely("showing the containers", () => { over = false; choose(bundle, name); }));
   return false;
 });
 

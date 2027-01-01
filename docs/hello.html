@@ -11,12 +11,23 @@
   section { background: #fff; border-radius: 14px; padding: 16px; }
   h2 { font-size: 17px; margin: 0 0 6px; }
   p { margin: 6px 0 0; color: #6c6c70; font-size: 15px; }
+  button { display: block; width: 100%; margin-top: 12px; padding: 13px; border: 0; border-radius: 10px; background: #007aff; color: #fff; font: 600 17px -apple-system, sans-serif; }
   @media (prefers-color-scheme: dark) { body { background: #000; color: #fff; } section { background: #1c1c1e; } p { color: #98989f; } }
 </style>
 <h1>emr09's Tweaks</h1>
 <section>
   <h2>Containers</h2>
   <p>A custom, unofficial version inspired by Crane Lite. It is not the official tweak and is not made or supported by its developer.</p>
-  <p>Experimental. Long press an app and choose Containers. Switching takes a few seconds. The app stays in the container you pick; keychain logins are shared.</p>
+  <button data-do="manage">Manage containers</button>
+  <button data-do="on">Turn on</button>
+  <button data-do="off">Turn off</button>
+  <p id="note">Needs Containers installed and injected in jinsb. The buttons use the clipboard, so they replace what you last copied.</p>
 </section>
+<script>
+  for (const button of document.querySelectorAll("button")) button.onclick = () => {
+    // the time makes each copy a new one
+    navigator.clipboard.writeText("emr09tweaks:containers:" + button.dataset.do + ":" + Date.now())
+      .catch(() => { document.getElementById("note").textContent = "iOS did not allow the button to copy."; });
+  };
+</script>
 </html>
