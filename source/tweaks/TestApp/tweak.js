@@ -91,7 +91,7 @@ function remove() {
 }
 
 // ---- long press: like an app that cannot be deleted ----
-const REMOVE = "com.emr09.testapp.remove";
+let removeType = "com.emr09.testapp.remove";              // replaced by the type of iOS's own delete item
 
 function hide() {
   hidden = true;
@@ -115,15 +115,22 @@ const MENU = "SBHIconViewApplicationShortcutsContextMenuProvider";
 hook(MENU, "effectiveApplicationShortcutItemsForIconView:", (self, orig, view) => {
   const items = orig() || [];
   if (!ours(view.icon())) return;
-  const kept = items.filter(item => !/bookmark|delete|remove/i.test(String(item.type()) + " " + String(item.localizedTitle())));
-  log("menu had: " + items.map(item => String(item.localizedTitle()) + " (" + String(item.type()) + ")").join(", "));
-  const entry = cls("SBSApplicationShortcutItem").alloc().init();
-  entry.setType_(REMOVE);
+  const isDelete = item => /bookmark|delete|remove/i.test(String(item.type()) + " " + String(item.localizedTitle()));
+  // iOS's own delete item is kept and renamed: its symbol and its red come with it.
+  let entry = items.find(isDelete);
+  if (entry) {
+    removeType = String(entry.type());
+  } else {
+    entry = cls("SBSApplicationShortcutItem").alloc().init();
+    entry.setType_(removeType);
+    entry.setIcon_(cls("SBSApplicationShortcutSystemPrivateIcon").alloc().initWithSystemImageName_("minus.circle"));
+  }
   entry.setLocalizedTitle_("Remove App");
-  return [...kept, entry];
+  return [...items.filter(item => !isDelete(item)), entry];
 });
-hook(MENU, "shouldActivateApplicationShortcutItem:atIndex:forIconView:", (self, orig, item) => {
-  if (String(item.type()) !== REMOVE) return orig();
+hook(MENU, "shouldActivateApplicationShortcutItem:atIndex:forIconView:", (self, orig, item, index, view) => {
+  // other bookmarks use the same type: only Test's is taken over
+  if (!ours(view.icon()) || String(item.type()) !== removeType) return orig();
   after(0.4, askToRemove);                                    // once the menu has closed
   return false;
 });
