@@ -1,12 +1,12 @@
 // Lens - press the power button 4 times: the screen freezes, draw a circle around something, and Google Lens opens
 // with that piece of the picture. X closes it. Only the circled part leaves the phone.
 
-const PRESSES = 4;
-const PAUSE = 3000;                        // the count starts over only after this long without a press
+const PRESSES = 4;                         // volume presses, either button, in any order
+const PAUSE = 2500;                        // the count starts over only after this long without a press
 const CANVAS = 1, CLOSE = 2;               // tags of our two kinds of view
 
-let on = true, run = 0, wokeAt = 0;
-let presses = [];                          // { at, source, paired }
+let on = true, run = 0;
+let presses = [];
 let shot = null;                           // { data: JPEG of the screen, at: when }
 let ui = null;                             // { window, root, points, path, line, hint }
 
@@ -207,75 +207,50 @@ function reset() {
   presses = [];
 }
 
-function note(source) {
+function note() {
   const now = Date.now();
-  if (presses.length && now - presses[presses.length - 1].at > PAUSE) reset();
-  // the same press, told a second time by the same method or by the other way of seeing it
-  if (presses.some(x => x.source === source && now - x.at < 60)) return false;
-  const twin = presses.find(x => x.source !== source && !x.paired && now - x.at < (source === "screen" ? 400 : 200));
-  if (twin) { twin.paired = true; return false; }
-  presses.push({ at: now, source, paired: false });
-  log("press " + presses.length + " (" + source + ")");
+  if (presses.length && now - presses[presses.length - 1] > PAUSE) reset();
+  if (presses.length && now - presses[presses.length - 1] < 120) return false;    // one press reported twice
+  presses.push(now);
+  log("volume press " + presses.length);
   return true;
 }
 
-function isOn() {
-  try { return !!cls("SBBacklightController").sharedInstance().screenIsOn(); }
-  catch (e) { return true; }
-}
-
-function wake() {
-  wokeAt = Date.now();
-  const backlight = cls("SBBacklightController");
-  if (backlight) backlight.sharedInstance().turnOnScreenFullyWithBacklightSource_(1);
-}
-
-function fire(how) {
+function fire() {
   reset();
-  log(PRESSES + " presses (" + how + ")");
-  play(++run, 0);
+  log(PRESSES + " volume presses");
+  const me = ++run;
+  after(0.05, () => { if (me === run) safely("opening Lens", open); });
 }
 
-function play(me, tries) {
-  after(0.1, () => {
-    if (me !== run) return;
-    if (!isOn() && tries < 20) {
-      try { wake(); } catch (e) { log("could not wake the screen: " + String(e)); }
-      play(me, tries + 1);
-      return;
-    }
-    if (tries < 2) { play(me, tries + 1); return; }
-    safely("opening Lens", open);
-  });
-}
-
-function pressed(source) {
-  if (!on || !note(source)) return;
-  // The first press of a row comes before the screen goes off or locks: this is what you were looking at.
-  if (presses.length === 1 && source === "button" && !ui && isOn()) {
+function pressed() {
+  if (!on) return;
+  if (!note()) return;
+  // The screen is already on (volume buttons do not lock or wake it): capture right away, on the first press of a row.
+  if (presses.length === 1 && !ui) {
     try { shot = capture(); } catch (e) { log("picture failed: " + String(e)); }
   }
-  if (presses.length >= PRESSES) fire(source);
+  if (presses.length >= PRESSES) fire();
 }
 
 if (!Panel || typeof __jinsb === "undefined") {
   log('turn on "Stay without jinsb" in the settings: Lens needs it');
 } else {
+  let hooked = 0;
+  // Several names, because which one exists depends on the iOS version; any that hooks is enough.
   for (const [name, selector] of [
-    ["SBLockHardwareButton", "initialButtonDown:"],
-    ["SBLockHardwareButtonActions", "performInitialButtonDownActions"],
+    ["VolumeControl", "increaseVolume"],
+    ["VolumeControl", "decreaseVolume"],
+    ["SBVolumeUpHardwareButton", "initialButtonDown:"],
+    ["SBVolumeDownHardwareButton", "initialButtonDown:"],
+    ["SBVolumeUpHardwareButtonActions", "performInitialButtonDownActions"],
+    ["SBVolumeDownHardwareButtonActions", "performInitialButtonDownActions"],
   ]) {
-    hook(name, selector, (self, orig) => {
-      pressed("button");                   // before iOS acts on the press
-      return orig();
-    });
+    if (hook(name, selector, (self, orig) => { pressed(); return orig(); })) hooked++;
   }
-  if (typeof onPost === "function") {
-    onPost("com.apple.springboard.hasBlankedScreen", () => {
-      if (!on || Date.now() - wokeAt < 700) return;    // our own wake is not a press
-      pressed("screen");
-    });
-  }
+  log("Lens: volume button methods hooked: " + hooked);
+  if (!hooked) safely("starting", () => { throw new Error("no volume button method found on this iOS"); });
+
   onSwitch(state => {
     on = state;
     run++;

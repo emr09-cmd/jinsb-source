@@ -1,8 +1,8 @@
 {
   "id": "com.emr09.lens",
   "name": "Lens",
-  "version": "1.1",
+  "version": "2.0",
   "author": "emr09",
-  "description": "Press the power button 4 times: the screen freezes, circle something and Google Lens searches it. The circled part is sent to Google.",
+  "description": "Press Volume Up/Down 4 times, any order: the screen freezes, circle something, Google Lens opens. X closes it.",
   "section": "Tools"
 }
