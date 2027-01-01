@@ -73,6 +73,7 @@ function moveAll(data, source, target, done) {
       if (part === "Library" && name === OLD) continue;
       const to = target + "/" + part + "/" + name;
       if (exists(to)) {
+        log("already there again, set aside: " + part + "/" + name);
         const aside = data + "/" + ROOT + "/set-aside/" + Date.now() + "-" + done.length;
         makeFolder(aside);
         move(to, aside + "/" + name, done);
@@ -108,11 +109,34 @@ function close(bundle) {
   cls("FBSSystemService").sharedService().terminateApplication_forReason_andReport_withDescription_(bundle, 1, false, "Containers");
 }
 
+// Whether the app's process is still there; null if this iOS does not say.
+function running(bundle) {
+  try {
+    const state = cls("SBApplicationController").sharedInstance().applicationWithBundleIdentifier_(bundle).processState();
+    return !!state && !!state.isRunning();
+  } catch (e) {
+    return null;
+  }
+}
+// Calls `then` once the app has quit. An app that is still running would write its data into the other container.
+function whenClosed(bundle, then, tries = 0) {
+  after(0.5, () => {
+    const state = running(bundle);
+    if (tries >= 3 && state !== true) {                       // at least 2 seconds, for its last writes
+      log(bundle + (state === null ? ": cannot tell if it has quit, waited" : " has quit"));
+      then();
+    } else if (tries >= 20) {
+      busy = false;
+      safely("switching containers", () => { throw new Error(bundle + " did not quit: nothing was moved"); });
+    } else whenClosed(bundle, then, tries + 1);
+  });
+}
+
 function launch(bundle, id) {
   if (busy) return;
   busy = true;
   close(bundle);
-  after(1.5, () => {
+  whenClosed(bundle, () => {
     safely("switching containers", () => {
       finishSwap(bundle);                                     // one that was interrupted comes first
       const active = stateFor(bundle).active;
