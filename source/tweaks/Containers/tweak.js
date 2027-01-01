@@ -59,7 +59,7 @@ function launch(bundle, container) {
   service.terminateApplication_forReason_andReport_withDescription_(bundle, 1, false, "Containers");
   after(1, () => safely("opening the app", () => {
     const options = environment ? { __DebugOptions: { __Environment: environment } } : {};
-    service.openApplication_options_withResult_(bundle, cls("FBSOpenApplicationOptions").optionsWithDictionary_(options), null);
+    service.openApplication_options_withResult_(bundle, options, null);    // a plain dictionary
     log("asked to open " + bundle + " in " + (container ? container.name : "Default"));
     if (container) after(8, () => safely("checking the container", () => {
       const written = count(path) - before;

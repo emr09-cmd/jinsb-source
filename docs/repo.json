@@ -5,12 +5,12 @@
   {
    "id": "com.emr09.containers",
    "name": "Containers (experimental)",
-   "version": "0.1",
+   "version": "0.2",
    "author": "emr09",
    "description": "Unofficial custom version inspired by Crane Lite; not the official tweak. Long press an app > Containers. Experimental: try it on an app you don't mind being logged out of. Needs \"Stay without jinsb\".",
    "section": "Apps",
-   "file": "packages/com.emr09.containers-0.1.json",
-   "sha256": "9d219dcb5b9c410202983317d737c3471f223305271521fe87cfe101444af313"
+   "file": "packages/com.emr09.containers-0.2.json",
+   "sha256": "0e79f05014d787c0a8569082ccc30d6c48cd7852d771c25fb600aad387f62ea9"
   },
   {
    "id": "com.emr09.testapp",
