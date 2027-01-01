@@ -1,0 +1,18 @@
+{
+ "id": "com.emr09.graysoftwareupdate",
+ "name": "GraySoftwareUpdate",
+ "version": "1.0",
+ "author": "emr09",
+ "description": "Grays out and disables the Software Update row in Settings (both the plain row and the red-badge \"Software Update Available\" row). This is a real app-tweak: inject it into Settings from the Apps tab, separately from Lens/NoUpdateNag. Settings is a locked-down system app like the App Store, so injection may simply fail here too.",
+ "section": "Tweaks",
+ "app": "com.apple.Preferences",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Gray out Software Update row",
+   "kind": "switch",
+   "default": true
+  }
+ ],
+ "script": "// GraySoftwareUpdate - runs inside Settings (com.apple.Preferences), needs its own Inject.\n//\n// Grays out and disables the \"Software Update\" row and the red-badge \"Software Update Available\" row, so they\n// look inactive. This does not block the update itself (see NoUpdateNag's note for the real, reliable block:\n// Settings > Screen Time > Content & Privacy Restrictions > Software Update Installation > Don't Allow).\n//\n// Everything used here is ordinary public UIKit (UITableViewCell, UILabel, UIColor) - no guessed private class\n// names - each call is wrapped so one miss just skips that row instead of stopping the sweep.\n\nfunction gray() {\n  if (!pref(\"enabled\")) return;\n  const grayColor = cls(\"UIColor\").grayColor();\n  for (const cell of views(\"UITableViewCell\")) {\n    let label, text;\n    try { label = cell.textLabel(); text = String(label.text() || \"\"); } catch (e) { continue; }\n    if (!/Software Update/i.test(text)) continue;\n\n    try { label.setTextColor_(grayColor); } catch (e) {}\n    try { cell.setUserInteractionEnabled_(false); } catch (e) {}\n    try { cell.setSelectionStyle_(0); } catch (e) {}\n    try { const dt = cell.detailTextLabel(); if (dt) dt.setTextColor_(grayColor); } catch (e) {}\n\n    // the red number badge is its own small subview; gray/hide anything that's just a number\n    try {\n      for (const sub of cell.contentView().subviews()) {\n        let t = \"\";\n        try { t = String(sub.text()); } catch (e) { continue; }\n        if (/^\\d+$/.test(t)) { try { sub.setHidden_(true); } catch (e) {} }\n      }\n    } catch (e) {}\n  }\n}\n\nfunction sweep() {\n  try { gray(); } catch (e) { log(\"GraySoftwareUpdate: sweep failed: \" + String(e)); }\n}\n\nevery(1.5, sweep);\nonPrefs(sweep);\n"
+}
