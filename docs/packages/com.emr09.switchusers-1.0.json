@@ -1,0 +1,28 @@
+{
+ "id": "com.emr09.switchusers",
+ "name": "Switch Users",
+ "version": "1.0",
+ "author": "emr09",
+ "description": "A Default / custom-name switcher that shows on the lock screen. Tap one, then unlock as normal. This is a visual picker only: iOS doesn't let a tweak create real separate accounts (that needs Apple's own Shared iPad / MDM supervision), so your data, apps and settings are the same either way - only the picked name is remembered.",
+ "section": "Lock Screen",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Show on lock screen",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "customName",
+   "title": "Custom user name",
+   "kind": "text",
+   "default": "Custom"
+  },
+  {
+   "key": "note",
+   "title": "Visual only - picking a name does not switch accounts, apps or data. iOS only has real multi-user via Apple's own Shared iPad (MDM), which a tweak cannot do.",
+   "kind": "note"
+  }
+ ],
+ "script": "// Switch Users - runs in SpringBoard with the rest of your tweaks, no app to Inject into.\n//\n// Shows a small \"Default / <your name>\" switcher on the lock screen. Tap one, it's remembered, then you unlock\n// the phone exactly as always - this tweak does nothing else and gets out of the way once the chip is tapped.\n//\n// Important limit: this is a look only. iOS does not let a SpringBoard script create a second, separate user\n// account with its own apps and data - that is Apple's own \"Shared iPad\" feature, and it only exists on\n// supervised/MDM devices. So both names point at the exact same phone; only the picked name itself is\n// remembered (in \"selectedUser\"), nothing about the device changes.\n\nconst DEFAULT = 1, CUSTOM = 2;\nlet ui = null;            // { window, chips: { 1: view, 2: view } }\n\nfunction locked() {\n  try { return views(\"CSCoverSheetView\").length > 0; } catch (e) { return false; }\n}\n\nconst Panel = typeof newClass === \"function\" && newClass(\"JinsbSwitchUsersChip\", \"UIView\", {\n  \"touchesEnded:withEvent:\": [\"v32@0:8@16@24\", (self) => {\n    try { select(self.tag()); } catch (e) { log(\"SwitchUsers: tap failed: \" + String(e)); }\n  }],\n});\n\nfunction chip(tag, frame) {\n  const c = Panel.alloc().initWithFrame_(frame);\n  c.setTag_(tag);\n  c.layer().setCornerRadius_(frame[3] / 2);\n  c.setClipsToBounds_(true);\n  const label = cls(\"UILabel\").alloc().initWithFrame_([0, 0, frame[2], frame[3]]);\n  label.setTextAlignment_(1);\n  label.setFont_(cls(\"UIFont\").boldSystemFontOfSize_(14));\n  label.setUserInteractionEnabled_(false);\n  label.setTag_(99);\n  c.addSubview_(label);\n  return c;\n}\n\nfunction paint() {\n  if (!ui) return;\n  const selected = pref(\"selectedUser\") || \"Default\";\n  for (const [tag, name] of [[DEFAULT, \"Default\"], [CUSTOM, pref(\"customName\") || \"Custom\"]]) {\n    const c = ui.chips[tag], label = c.subviews()[0];\n    label.setText_(name);\n    const on = name === selected;\n    c.setBackgroundColor_(on ? cls(\"UIColor\").whiteColor() : cls(\"UIColor\").whiteColor().colorWithAlphaComponent_(0.25));\n    label.setTextColor_(on ? cls(\"UIColor\").blackColor() : cls(\"UIColor\").whiteColor());\n  }\n}\n\nfunction select(tag) {\n  const name = tag === CUSTOM ? (pref(\"customName\") || \"Custom\") : \"Default\";\n  setPref(\"selectedUser\", name);\n  paint();\n}\n\nfunction build() {\n  const list = views(\"SBIconListView\")[0] || views(\"CSCoverSheetView\")[0];\n  if (!list || !list.window) return;\n  const scene = list.window().windowScene();\n  if (!scene) return;\n  const screen = cls(\"UIScreen\").mainScreen().bounds(), width = screen[2];\n  const w = 220, h = 40, x = width / 2 - w / 2, y = 130;\n\n  const window = cls(\"UIWindow\").alloc().initWithWindowScene_(scene);\n  window.setFrame_([x, y, w, h]);\n  window.setWindowLevel_(100000);          // above the lock screen, like Lens\n  window.setBackgroundColor_(cls(\"UIColor\").clearColor());\n\n  const a = chip(DEFAULT, [0, 0, w / 2 - 3, h]);\n  const b = chip(CUSTOM, [w / 2 + 3, 0, w / 2 - 3, h]);\n  window.addSubview_(a);\n  window.addSubview_(b);\n  window.setHidden_(false);\n  ui = { window, chips: { [DEFAULT]: a, [CUSTOM]: b } };\n  paint();\n}\n\nfunction teardown() {\n  if (ui) ui.window.setHidden_(true);\n  ui = null;\n}\n\nfunction sweep() {\n  try {\n    const show = pref(\"enabled\") && locked();\n    if (show && !ui) build();\n    else if (!show && ui) teardown();\n    else if (show && ui) paint();\n  } catch (e) {\n    log(\"SwitchUsers: sweep failed: \" + String(e));\n  }\n}\n\nif (!Panel) {\n  log('Switch Users: turn on \"Stay without jinsb\" in the settings');\n} else {\n  every(1, sweep);\n  onPrefs(sweep);\n}\n"
+}
