@@ -1,0 +1,16 @@
+{
+  "id": "com.emr09.appstoretheme",
+  "name": "AppStoreTheme",
+  "version": "1.0",
+  "author": "emr09",
+  "description": "A theme and two extras for the App Store app: forced Dark Mode, an accent colour, a hidden Arcade tab, and a quick-jump-to-Search button.",
+  "section": "Apps",
+  "app": "com.apple.AppStore",
+  "prefs": [
+    { "key": "dark", "title": "Force Dark Mode", "kind": "switch", "default": true },
+    { "key": "accent", "title": "Accent colour", "kind": "choice", "default": "Pink", "options": ["Default", "Pink", "Purple", "Teal", "Orange"] },
+    { "key": "hideArcade", "title": "Hide the Arcade tab", "kind": "switch", "default": true },
+    { "key": "quickSearch", "title": "Floating button to jump to Search", "kind": "switch", "default": true },
+    { "key": "note", "title": "The App Store is mostly SwiftUI: theming only reaches what still goes through UIKit.", "kind": "note" }
+  ]
+}

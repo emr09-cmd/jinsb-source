@@ -3,6 +3,17 @@
  "description": "My own tweaks for jinsb.",
  "packages": [
   {
+   "id": "com.emr09.appstoretheme",
+   "name": "AppStoreTheme",
+   "version": "1.0",
+   "author": "emr09",
+   "description": "A theme and two extras for the App Store app: forced Dark Mode, an accent colour, a hidden Arcade tab, and a quick-jump-to-Search button.",
+   "section": "Apps",
+   "app": "com.apple.AppStore",
+   "file": "packages/com.emr09.appstoretheme-1.0.json",
+   "sha256": "a5fbc3436555123b3f13f93a2d17f984b54b92bbdd23fe5426b0e51c6f7beb02"
+  },
+  {
    "id": "com.emr09.lens",
    "name": "Lens",
    "version": "2.2",

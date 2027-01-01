@@ -1,0 +1,48 @@
+{
+ "id": "com.emr09.appstoretheme",
+ "name": "AppStoreTheme",
+ "version": "1.0",
+ "author": "emr09",
+ "description": "A theme and two extras for the App Store app: forced Dark Mode, an accent colour, a hidden Arcade tab, and a quick-jump-to-Search button.",
+ "section": "Apps",
+ "app": "com.apple.AppStore",
+ "prefs": [
+  {
+   "key": "dark",
+   "title": "Force Dark Mode",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "accent",
+   "title": "Accent colour",
+   "kind": "choice",
+   "default": "Pink",
+   "options": [
+    "Default",
+    "Pink",
+    "Purple",
+    "Teal",
+    "Orange"
+   ]
+  },
+  {
+   "key": "hideArcade",
+   "title": "Hide the Arcade tab",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "quickSearch",
+   "title": "Floating button to jump to Search",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "note",
+   "title": "The App Store is mostly SwiftUI: theming only reaches what still goes through UIKit.",
+   "kind": "note"
+  }
+ ],
+ "script": "// AppStoreTheme - runs inside the App Store app (see \"app\" in package.json). A theme (forced Dark Mode, an accent\n// colour) and two small features (hide the Arcade tab, a floating button that jumps straight to Search).\n//\n// The App Store has been mostly SwiftUI since its iOS 13 redesign, so only what still goes through UIKit can be\n// reached from here: the window itself, the tab bar, and anything that still asks UIColor for systemBlueColor.\n// That is tried first, and a view-label fallback backs up the tab bar hiding in case the tab bar is not a plain\n// UITabBarController on this version.\n\nlet probed = false;\nfunction probeOnce() {\n  if (probed) return;\n  probed = true;\n  log(\"AppStoreTheme: windows \" + cls(\"UIApplication\").sharedApplication().windows().length +\n      \", UITabBar views \" + views(\"UITabBar\").length + \", UITabBarController exists \" + !!cls(\"UITabBarController\"));\n}\n\nfunction colorFor(name) {\n  const C = cls(\"UIColor\");\n  switch (String(name)) {\n    case \"Pink\": return C.systemPinkColor();\n    case \"Purple\": return C.systemPurpleColor();\n    case \"Teal\": return C.systemTealColor();\n    case \"Orange\": return C.systemOrangeColor();\n    default: return null;                      // \"Default\": leave the system colour alone\n  }\n}\n\n// ---- window: Dark Mode and a tint ----\nfunction applyWindows() {\n  try {\n    const windows = cls(\"UIApplication\").sharedApplication().windows();\n    const accent = colorFor(pref(\"accent\"));\n    for (const w of windows) {\n      w.setOverrideUserInterfaceStyle_(pref(\"dark\") ? 2 : 0);\n      if (accent) w.setTintColor_(accent);\n    }\n    log(\"AppStoreTheme: styled \" + windows.length + \" window(s)\");\n  } catch (e) {\n    log(\"AppStoreTheme: window style failed: \" + String(e));\n  }\n}\n\n// ---- the accent colour, for buttons/badges that still ask for systemBlueColor ----\nhook(\"+UIColor\", \"systemBlueColor\", (self, orig) => colorFor(pref(\"accent\")) || orig());\n\n// ---- hiding the Arcade tab ----\nconst arcadeOff = filter(\"UITabBarController\", \"setViewControllers:animated:\", 0, 'NOT (SELF.tabBarItem.title == \"Arcade\")');\nif (!arcadeOff) log(\"AppStoreTheme: no UITabBarController to filter; the Arcade tab will be hidden by its label instead\");\n\n// Backup: hide whatever view is labelled \"Arcade\" in the tab bar, in case the filter above had nothing to catch.\nfunction hideArcadeByLabel() {\n  if (!pref(\"hideArcade\")) return;\n  try {\n    for (const bar of views(\"UITabBar\")) {\n      for (const item of bar.items() || []) {\n        if (String(item.title()) === \"Arcade\") item.setEnabled_(false);   // greys it out; the safe option from outside SwiftUI\n      }\n    }\n  } catch (e) {\n    log(\"AppStoreTheme: tab label pass failed: \" + String(e));\n  }\n}\n\n// ---- a floating button that jumps to the Search tab ----\nlet button = null;\nfunction placeButton() {\n  if (!pref(\"quickSearch\")) { if (button) button.setHidden_(true); return; }\n  const bar = views(\"UITabBar\")[0];\n  if (!bar) return;\n  if (!button) {\n    const frame = bar.window().bounds();\n    button = cls(\"UIButton\").alloc().initWithFrame_([frame[2] - 64, frame[3] - 160, 48, 48]);\n    button.setBackgroundColor_(cls(\"UIColor\").systemBackgroundColor().colorWithAlphaComponent_(0.9));\n    button.layer().setCornerRadius_(24);\n    button.layer().setShadowOpacity_(0.3);\n    button.setTitle_forState_(\"🔍\", 0);\n    button.addTarget_action_forControlEvents_(callback(jumpToSearch), \"handle\", 64);   // 64 = UIControlEventTouchUpInside\n    bar.window().addSubview_(button);\n  }\n  button.setHidden_(false);\n}\n\nfunction jumpToSearch() {\n  try {\n    const bar = views(\"UITabBar\")[0];\n    if (!bar) throw new Error(\"no tab bar\");\n    const items = bar.items() || [];\n    const controller = bar.delegate();\n    if (controller && items.length) controller.setSelectedIndex_(items.length - 1);\n    else throw new Error(\"no tab bar controller\");\n  } catch (e) {\n    log(\"AppStoreTheme: jump to Search failed: \" + String(e));\n  }\n}\n\nfunction applyAll() {\n  probeOnce();\n  applyWindows();\n  hideArcadeByLabel();\n  placeButton();\n}\n\nafter(0.3, applyAll);\nevery(2, applyAll);        // the App Store swaps in new windows/tab bars as it loads; keep re-applying\nonPrefs(applyAll);\nonSwitch(on => {\n  if (!on && button) { button.setHidden_(true); }\n});\n"
+}

@@ -22,3 +22,5 @@ The circled part of the screen is sent to Google. Lens needs "Stay without jinsb
 3. Raise `version` when you change a tweak that is already published, then run `./build.sh` and push.
 
 `tools/make_source.py` is taken from jinsb (GPL-3.0).
+
+| AppStoreTheme | a theme for the App Store app (Dark Mode, accent colour) plus a hidden Arcade tab and a quick-jump-to-Search button. Install it under the Apps tab, choose App Store, tap Inject |
