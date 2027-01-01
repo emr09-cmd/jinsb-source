@@ -1,0 +1,12 @@
+{
+  "id": "com.emr09.telegramdark",
+  "name": "TelegramDark",
+  "version": "1.0",
+  "author": "emr09",
+  "description": "Forces Telegram into Dark Mode at the system level, even if its own Appearance setting is Automatic. The real custom theme (accent colour, backgrounds) is set in Telegram's own Settings > Appearance - that reaches far more of the app than a tweak safely can.",
+  "section": "Apps",
+  "app": "ph.telegra.Telegraph",
+  "prefs": [
+    { "key": "dark", "title": "Force Dark Mode", "kind": "switch", "default": true }
+  ]
+}
