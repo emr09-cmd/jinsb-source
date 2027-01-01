@@ -5,12 +5,12 @@
   {
    "id": "com.emr09.testapp",
    "name": "Test App",
-   "version": "1.2",
+   "version": "2.0",
    "author": "emr09",
-   "description": "Step 1 towards a \"Test\" home screen icon: writes the icon methods of your iOS to the log. Shows no icon yet.",
+   "description": "Adds a \"Test\" icon to the home screen that says Hello World. It lives in memory only. Needs \"Stay without jinsb\" (on by default).",
    "section": "Home Screen",
-   "file": "packages/com.emr09.testapp-1.2.json",
-   "sha256": "9bd328c3d6558add2f7b9fdc6efbab09b52e402ac7564d0e5d34ff26b9937ff9"
+   "file": "packages/com.emr09.testapp-2.0.json",
+   "sha256": "8f235ef9c5cebcde76a97b8954d56c8fdaaea4bd743e78b9ad1ed614366cf088"
   }
  ]
 }

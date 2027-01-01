@@ -4,7 +4,7 @@ A source of tweaks for [jinsb](https://github.com/34306/jinsb).
 
 | tweak | what it does |
 |---|---|
-| Test App | being built: a "Test" home screen icon. Version 1.2 only writes the icon methods of your iOS to the log |
+| Test App | a "Test" icon in the home screen grid that opens a Hello World screen. Made in memory only: gone when switched off, and after a respring |
 
 ## Use it
 

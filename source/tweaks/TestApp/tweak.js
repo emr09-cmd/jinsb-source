@@ -1,20 +1,116 @@
-// Test App, step 1: a probe. It only reads: it writes to jinsb's log how this version of iOS makes and opens
-// home screen icons, which is needed to add a "Test" icon that lives in SpringBoard's memory alone.
+// Test App - adds a "Test" icon to SpringBoard's own icon list. It opens a Hello World screen.
+//
+// The icon is made in memory: a web clip that is never written to disk, handed to SpringBoard's icon model, which
+// places it like any other icon (on a new page if the others are full). Switching the tweak off removes it, and
+// after a respring or restart there is nothing left to load it from.
 
-const names = ["SBIcon", "SBLeafIcon", "SBBookmarkIcon", "UIWebClip", "SBHIconModel", "SBIconModel",
-  "SBFolder", "SBRootFolder", "SBHIconManager", "SBIconController"];
-const wanted = /icon|datasource|launch|webclip|displayname|image|leaf/i;
+const IDENTIFIER = "JinsbTestApp";
+const ICON = "iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAABpUlEQVR42u3bUREAAAREQbmVp4ACWPMSmP29iCxpzgsEh+AQHIJDcAgOwSE4BIfgkOAQHIJDcAgOwSE4BIfgEBwSHIJDcAgOwSE4BIfgEByCQ4JDcAgOwSE4BIfgEByCQ3AIDgkOwaGjON4eHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxynzJkmwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwCE4BIfgEBwSHIJDcAgOwSE4BIfgEByCQ4JDcAgOwSE4BIfgEByCQ3BIcAgOwSE4BIfgEByCQ3AIDsEhwSE4BIfgEByCQ3BofQ2/vJoSqem0aAAAAABJRU5ErkJggg==";
 
-for (const name of names) {
+let on = true, icon = null, screen = null, failed = false, step = "";
+
+const controller = () => cls("SBIconController").sharedInstance();
+const model = () => controller().iconModel();
+const manager = () => controller().iconManager();
+
+// ---- the screen the icon opens ----
+function close() {
+  if (screen) screen.removeFromSuperview();
+  screen = null;
+}
+
+function open() {
+  const list = views("SBIconListView")[0];
+  if (screen || !Handler || !list) return;
+  const window = list.window(), [, , w, h] = window.bounds();
+  screen = cls("UIView").alloc().initWithFrame_([0, 0, w, h]);
+  screen.setBackgroundColor_(cls("UIColor").systemBackgroundColor());
+  screen.setAutoresizingMask_(18);                            // follows the window's size
+
+  const label = cls("UILabel").alloc().initWithFrame_([0, h / 2 - 30, w, 60]);
+  label.setText_("Hello World");
+  label.setFont_(cls("UIFont").boldSystemFontOfSize_(34));
+  label.setTextAlignment_(1);
+  screen.addSubview_(label);
+
+  const button = cls("UIButton").buttonWithType_(1);
+  button.setFrame_([w / 2 - 60, h - 120, 120, 44]);
+  button.setTitle_forState_("Close", 0);
+  button.addTarget_action_forControlEvents_(Handler, "jt_close:", 64);
+  screen.addSubview_(button);
+  window.addSubview_(screen);
+}
+
+const Handler = typeof newClass === "function"
+  ? newClass("JinsbTestAppHandler", "UIView", { "jt_close:": ["v24@0:8@16", () => close()] }).alloc().init()
+  : null;
+
+// ---- the icon ----
+function makeClip() {
+  step = "making the web clip";
+  const clip = cls("UIWebClip").alloc().init();
+  clip.setIdentifier_(IDENTIFIER);
+  clip.setTitle_("Test");
+  clip.setPageURL_(cls("NSURL").URLWithString_("https://emr09-cmd.github.io/jinsb-source/"));
+  step = "setting the picture";
+  const data = cls("NSData").alloc().initWithBase64EncodedString_options_(ICON, 0);
+  clip.setIconImage_isPrecomposed_(cls("UIImage").imageWithData_(data), false);
+  return clip;
+}
+
+const ours = other => !!icon && !!other && !!other.isEqual_(icon);
+
+function add() {
+  if (!on || failed || !Handler) return;
   try {
-    const found = cls(name);
-    if (!found) { log("PROBE " + name + ": no such class"); continue; }
-    const lines = String(found._shortMethodDescription()).split("\n")
-      .filter(line => /^\s*(in |[-+] )/.test(line) && (/^\s*in /.test(line) || wanted.test(line)))
-      .map(line => line.trim().replace(/\s*\(0x[0-9a-f]+\)\s*$/i, ""));
-    for (let i = 0; i < lines.length; i += 20) log("PROBE " + name + "\n" + lines.slice(i, i + 20).join("\n"));
+    step = "looking for the icon";
+    if (icon && model().containsIcon_(icon)) return;
+    const clip = makeClip();
+    step = "adding it to the icon model";
+    icon = model().addBookmarkIconForWebClip_(clip);
+    if (!icon) throw new Error("no icon came back");
+    step = "placing it on the home screen";
+    manager().addNewIconToDesignatedLocation_options_(icon, 0);
+    log("Test icon added to the home screen");
   } catch (e) {
-    log("PROBE " + name + " failed: " + String(e));
+    failed = true;                                            // no second try until the tweak is switched again
+    log("failed while " + step + ": " + String(e));
   }
 }
-log("PROBE done");
+
+function remove() {
+  close();
+  if (!icon) return;
+  try {
+    model().removeIcon_(icon);
+    log("Test icon removed");
+  } catch (e) {
+    log("could not remove the icon (a respring does): " + String(e));
+  }
+  icon = null;
+}
+
+// ---- taps ----
+const tapped = hook("SBHIconManager", "launchFromIconView:withActions:modifierFlags:", (self, orig, view) => {
+  if (ours(view.icon())) open();
+  else orig();
+});
+const launched = hook("SBHIconManager", "iconModel:launchIcon:fromLocation:context:", (self, orig, m, other) => {
+  if (ours(other)) open();
+  else orig();
+});
+
+if (!Handler) {
+  log('turn on "Stay without jinsb" in the settings: the Test icon needs it');
+} else if (!tapped && !launched) {
+  log("no way to catch a tap on this version of iOS: no icon added");
+} else {
+  add();
+  every(5, add);
+  onSwitch(state => {
+    on = state;
+    failed = false;
+    if (on) add();
+    else remove();
+  });
+}
