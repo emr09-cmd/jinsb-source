@@ -3,17 +3,6 @@
  "description": "My own tweaks for jinsb.",
  "packages": [
   {
-   "id": "com.emr09.graysoftwareupdate",
-   "name": "GraySoftwareUpdate",
-   "version": "1.0",
-   "author": "emr09",
-   "description": "Grays out and disables the Software Update row in Settings (both the plain row and the red-badge \"Software Update Available\" row). This is a real app-tweak: inject it into Settings from the Apps tab, separately from Lens/NoUpdateNag. Settings is a locked-down system app like the App Store, so injection may simply fail here too.",
-   "section": "Tweaks",
-   "app": "com.apple.Preferences",
-   "file": "packages/com.emr09.graysoftwareupdate-1.0.json",
-   "sha256": "ba54a7391160f87529bef801186aa44bafb6da7c0dad2d0b7aafa3235cb83bcb"
-  },
-  {
    "id": "com.emr09.lens",
    "name": "Lens",
    "version": "2.2",
