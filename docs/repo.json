@@ -24,15 +24,15 @@
    "sha256": "d384eeda11718cca5edc79574f7d3b5c8a0396f0e47d39ee2ee8957bdf882fef"
   },
   {
-   "id": "com.emr09.telegramdark",
-   "name": "TelegramDark",
-   "version": "1.0",
+   "id": "com.emr09.telegraminfo",
+   "name": "TelegramInfo",
+   "version": "0.1",
    "author": "emr09",
-   "description": "Forces Telegram into Dark Mode at the system level, even if its own Appearance setting is Automatic. The real custom theme (accent colour, backgrounds) is set in Telegram's own Settings > Appearance - that reaches far more of the app than a tweak safely can.",
+   "description": "Probe only (nothing shown yet): reads whether the classes needed to add exact timestamps, IDs and file details exist on your Telegram build, and logs them. No hooks, so it cannot crash Telegram.",
    "section": "Apps",
    "app": "ph.telegra.Telegraph",
-   "file": "packages/com.emr09.telegramdark-1.0.json",
-   "sha256": "fbdeaacaad9d56e87c7c1f15ed83b250157e7ec54e6074182e9a717e29148e20"
+   "file": "packages/com.emr09.telegraminfo-0.1.json",
+   "sha256": "b0f8040ddf435c2207c083ac1277b10ca5f43b25d9e16f9b2a5ea97a4273ab69"
   }
  ]
 }
