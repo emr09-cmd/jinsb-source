@@ -11,6 +11,16 @@
    "section": "Tools",
    "file": "packages/com.emr09.lens-2.2.json",
    "sha256": "d384eeda11718cca5edc79574f7d3b5c8a0396f0e47d39ee2ee8957bdf882fef"
+  },
+  {
+   "id": "com.emr09.noupdatenag",
+   "name": "NoUpdateNag",
+   "version": "1.0",
+   "author": "emr09",
+   "description": "Loads with your other tweaks, no per-app Inject needed. Auto-closes any Software Update alert SpringBoard shows. See the note in the log for the one setting that actually blocks iOS from installing an update at all.",
+   "section": "Tweaks",
+   "file": "packages/com.emr09.noupdatenag-1.0.json",
+   "sha256": "ae7eb6aa851e325b87c8a8106f3e3d0da44fdae7b1bab9868178c8bcefe236e9"
   }
  ]
 }

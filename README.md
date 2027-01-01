@@ -20,3 +20,5 @@ A source of tweaks for [jinsb](https://github.com/34306/jinsb).
 3. Raise `version` when you change a tweak that is already published, then run `./build.sh` and push.
 
 `tools/make_source.py` is taken from jinsb (GPL-3.0).
+
+| NoUpdateNag | loads with the rest of your tweaks (no per-app Inject). Auto-closes any Software Update alert SpringBoard shows. The real block is a native iOS setting - see the tweak's note |
