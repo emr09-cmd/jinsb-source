@@ -6,7 +6,7 @@ const PAUSE = 3000;                        // the count starts over only after t
 const CANVAS = 1, CLOSE = 2;               // tags of our two kinds of view
 
 let on = true, run = 0, wokeAt = 0;
-let button = [], screen = [];
+let presses = [];                          // { at, source, paired }
 let shot = null;                           // { data: JPEG of the screen, at: when }
 let ui = null;                             // { window, root, points, path, line, hint }
 
@@ -50,7 +50,27 @@ const Panel = typeof newClass === "function" && newClass("JinsbLensPanel", "UIVi
 const point = (touches, view) => touches.anyObject().locationInView_(view);
 
 function safely(what, fn) {
-  try { fn(); } catch (e) { log(what + " failed: " + String(e)); close(); }
+  try { fn(); } catch (e) {
+    log(what + " failed: " + String(e));
+    close();
+    try { notice("Lens: " + what + " failed\n" + String(e).slice(0, 120)); } catch (x) { log("no notice: " + String(x)); }
+  }
+}
+
+function notice(text) {
+  const list = views("SBIconListView")[0];
+  if (!list) return;
+  const [width] = size();
+  const window = cls("UIWindow").alloc().initWithWindowScene_(list.window().windowScene());
+  window.setFrame_([20, 60, width - 40, 90]);
+  window.setWindowLevel_(100001);
+  window.setUserInteractionEnabled_(false);
+  const message = label(text, [0, 0, width - 40, 90], 15);
+  message.setNumberOfLines_(0);
+  message.layer().setCornerRadius_(18);
+  window.addSubview_(message);
+  window.setHidden_(false);
+  after(4, () => window.setHidden_(true));
 }
 
 function label(text, frame, fontSize) {
@@ -181,15 +201,22 @@ function showPage(base64) {
 }
 
 // ---- counting the presses ----
+// A press can be seen twice: by the button, and by the screen going off or on. Both go into one count, so a press
+// that one of them misses is still counted by the other.
 function reset() {
-  button = [];
-  screen = [];
+  presses = [];
 }
 
-function count(list, gap) {
-  const now = Date.now(), last = list[list.length - 1];
-  if (list.length && now - last < gap) return list;    // the same press, reported twice
-  return list.length && now - last > PAUSE ? [now] : [...list, now];
+function note(source) {
+  const now = Date.now();
+  if (presses.length && now - presses[presses.length - 1].at > PAUSE) reset();
+  // the same press, told a second time by the same method or by the other way of seeing it
+  if (presses.some(x => x.source === source && now - x.at < 60)) return false;
+  const twin = presses.find(x => x.source !== source && !x.paired && now - x.at < (source === "screen" ? 600 : 250));
+  if (twin) { twin.paired = true; return false; }
+  presses.push({ at: now, source, paired: false });
+  log("press " + presses.length + " (" + source + ")");
+  return true;
 }
 
 function isOn() {
@@ -222,16 +249,13 @@ function play(me, tries) {
   });
 }
 
-function pressed() {
-  if (!on) return;
-  const before = button.length;
-  button = count(button, 60);
-  if (button.length === before) return;
+function pressed(source) {
+  if (!on || !note(source)) return;
   // The first press of a row comes before the screen goes off or locks: this is what you were looking at.
-  if (button.length === 1 && !ui && isOn()) {
+  if (presses.length === 1 && source === "button" && !ui && isOn()) {
     try { shot = capture(); } catch (e) { log("picture failed: " + String(e)); }
   }
-  if (button.length >= PRESSES) fire("button");
+  if (presses.length >= PRESSES) fire(source);
 }
 
 if (!Panel || typeof __jinsb === "undefined") {
@@ -242,15 +266,14 @@ if (!Panel || typeof __jinsb === "undefined") {
     ["SBLockHardwareButtonActions", "performInitialButtonDownActions"],
   ]) {
     hook(name, selector, (self, orig) => {
-      pressed();                           // before iOS acts on the press
+      pressed("button");                   // before iOS acts on the press
       return orig();
     });
   }
   if (typeof onPost === "function") {
     onPost("com.apple.springboard.hasBlankedScreen", () => {
       if (!on || Date.now() - wokeAt < 700) return;    // our own wake is not a press
-      screen = count(screen, 60);
-      if (screen.length >= PRESSES) fire("screen");
+      pressed("screen");
     });
   }
   onSwitch(state => {
