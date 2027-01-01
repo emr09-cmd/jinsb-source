@@ -5,12 +5,12 @@
   {
    "id": "com.emr09.testapp",
    "name": "Test App",
-   "version": "2.0",
+   "version": "2.1",
    "author": "emr09",
    "description": "Adds a \"Test\" icon to the home screen that says Hello World. It lives in memory only. Needs \"Stay without jinsb\" (on by default).",
    "section": "Home Screen",
-   "file": "packages/com.emr09.testapp-2.0.json",
-   "sha256": "8f235ef9c5cebcde76a97b8954d56c8fdaaea4bd743e78b9ad1ed614366cf088"
+   "file": "packages/com.emr09.testapp-2.1.json",
+   "sha256": "0bb9a1c0e67f8f912cf852063e75f987cb219d45e822187da6917aacb83faced"
   }
  ]
 }

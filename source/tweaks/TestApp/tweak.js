@@ -7,7 +7,7 @@
 const IDENTIFIER = "JinsbTestApp";
 const ICON = "iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAABpUlEQVR42u3bUREAAAREQbmVp4ACWPMSmP29iCxpzgsEh+AQHIJDcAgOwSE4BIfgkOAQHIJDcAgOwSE4BIfgEBwSHIJDcAgOwSE4BIfgEByCQ4JDcAgOwSE4BIfgEByCQ3AIDgkOwaGjON4eHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxynzJkmwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwCE4BIfgEBwSHIJDcAgOwSE4BIfgEByCQ4JDcAgOwSE4BIfgEByCQ3BIcAgOwSE4BIfgEByCQ3AIDsEhwSE4BIfgEByCQ3BofQ2/vJoSqem0aAAAAABJRU5ErkJggg==";
 
-let on = true, icon = null, screen = null, failed = false, step = "";
+let on = true, icon = null, screen = null, failed = false, step = "", hidden = false;
 
 const controller = () => cls("SBIconController").sharedInstance();
 const model = () => controller().iconModel();
@@ -61,7 +61,7 @@ function makeClip() {
 const ours = other => !!icon && !!other && !!other.isEqual_(icon);
 
 function add() {
-  if (!on || failed || !Handler) return;
+  if (!on || hidden || failed || !Handler) return;
   try {
     step = "looking for the icon";
     if (icon && model().containsIcon_(icon)) return;
@@ -90,6 +90,56 @@ function remove() {
   icon = null;
 }
 
+// ---- long press: like an app that cannot be deleted ----
+const REMOVE = "com.emr09.testapp.remove";
+
+function hide() {
+  hidden = true;
+  remove();
+}
+
+function askToRemove() {
+  const list = views("SBIconListView")[0];
+  if (!list) return;
+  const Alert = cls("UIAlertController"), Action = cls("UIAlertAction");
+  const alert = Alert.alertControllerWithTitle_message_preferredStyle_('Remove "Test"?', "This app cannot be deleted. You can remove it from the Home Screen.", 1);
+  const erase = Action.actionWithTitle_style_handler_("Delete App", 2, null);
+  erase.setEnabled_(false);                                   // greyed out
+  alert.addAction_(erase);
+  alert.addAction_(Action.actionWithTitle_style_handler_("Remove from Home Screen", 0, callback(hide)));
+  alert.addAction_(Action.actionWithTitle_style_handler_("Cancel", 1, null));
+  list.window().rootViewController().presentViewController_animated_completion_(alert, true, null);
+}
+
+const MENU = "SBHIconViewApplicationShortcutsContextMenuProvider";
+hook(MENU, "effectiveApplicationShortcutItemsForIconView:", (self, orig, view) => {
+  const items = orig() || [];
+  if (!ours(view.icon())) return;
+  const kept = items.filter(item => !/bookmark|delete|remove/i.test(String(item.type()) + " " + String(item.localizedTitle())));
+  log("menu had: " + items.map(item => String(item.localizedTitle()) + " (" + String(item.type()) + ")").join(", "));
+  const entry = cls("SBSApplicationShortcutItem").alloc().init();
+  entry.setType_(REMOVE);
+  entry.setLocalizedTitle_("Remove App");
+  return [...kept, entry];
+});
+hook(MENU, "shouldActivateApplicationShortcutItem:atIndex:forIconView:", (self, orig, item) => {
+  if (String(item.type()) !== REMOVE) return orig();
+  after(0.4, askToRemove);                                    // once the menu has closed
+  return false;
+});
+
+// For the "-" button of the wiggling home screen: which methods it goes through on this iOS.
+for (const name of ["SBIconView", "SBHIconManager", "SBIconController", "SBIcon", "SBBookmarkIcon"]) {
+  try {
+    const found = cls(name) && String(cls(name)._shortMethodDescription()).split("\n")
+      .map(line => line.trim().replace(/\s*\(0x[0-9a-f]+\)\s*$/i, ""))
+      .filter(line => /^[-+] /.test(line) && /uninstall|delet|closebox|removal/i.test(line));
+    if (found) log("PROBE2 " + name + "\n" + found.slice(0, 40).join("\n"));
+  } catch (e) {
+    log("PROBE2 " + name + " failed: " + String(e));
+  }
+}
+
 // ---- taps ----
 const tapped = hook("SBHIconManager", "launchFromIconView:withActions:modifierFlags:", (self, orig, view) => {
   if (ours(view.icon())) open();
@@ -110,6 +160,7 @@ if (!Handler) {
   onSwitch(state => {
     on = state;
     failed = false;
+    hidden = false;                                           // off and on again brings a hidden icon back
     if (on) add();
     else remove();
   });
