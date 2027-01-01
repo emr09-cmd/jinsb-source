@@ -13,17 +13,40 @@ const DEFAULT = 1, CUSTOM = 2;
 let ui = null;            // { window, chips: { 1: view, 2: view } }
 let selectedUser = "Default";
 
-function locked() {
-  // CSCoverSheetView stays in the hierarchy even after unlock, just hidden - existence alone is not enough,
-  // it has to actually be on screen.
+let lockCheck = null;        // "manager" or "view", logged once so a bad log tells us which path to fix
+
+// The real lock state, not a view's own isHidden/alpha (those stayed NO/1 even once its *window* was put away,
+// which is why the chips kept showing on the Home Screen). SBLockScreenManager is the standard, long-used API
+// for exactly this; CSCoverSheetView's window visibility is the fallback if that's gone on this iOS.
+function managerLocked() {
+  try {
+    const m = cls("SBLockScreenManager");
+    if (!m) return null;
+    const shared = m.sharedInstance();
+    if (!shared) return null;
+    return !!shared.isUILocked();
+  } catch (e) { return null; }
+}
+
+function viewLocked() {
   try {
     for (const v of views("CSCoverSheetView")) {
-      if (v.isHidden()) continue;
-      if (v.alpha() < 0.01) continue;
+      const w = v.window();
+      if (!w || w.isHidden() || w.alpha() < 0.01) continue;
       return true;
     }
     return false;
   } catch (e) { return false; }
+}
+
+function locked() {
+  const m = managerLocked();
+  if (m !== null) {
+    if (lockCheck !== "manager") { lockCheck = "manager"; log("SwitchUsers: using SBLockScreenManager for lock state"); }
+    return m;
+  }
+  if (lockCheck !== "view") { lockCheck = "view"; log("SwitchUsers: SBLockScreenManager unavailable, falling back to CSCoverSheetView's window"); }
+  return viewLocked();
 }
 
 const Panel = typeof newClass === "function" && newClass("JinsbSwitchUsersChip", "UIView", {
