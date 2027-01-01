@@ -4,18 +4,13 @@ A source of tweaks for [jinsb](https://github.com/34306/jinsb).
 
 | tweak | what it does |
 |---|---|
-| Test App | a "Test" icon on the home screen that opens a Hello World screen |
+| Test App | being built: a "Test" home screen icon. Version 1.2 only writes the icon methods of your iOS to the log |
 
 ## Use it
 
 1. In jinsb, open the Sources tab.
 2. Add `https://emr09-cmd.github.io/jinsb-source/`.
 3. Install **Test App** and tap Inject.
-
-The Test icon is drawn by the script; it is not an installed app, so it does not show in the App Library, Spotlight
-or Settings. Switching the tweak off or removing it takes the icon away. After a respring or restart it is gone
-until the tweak is injected again (jinsb's "Keep the tweaks running" does that by itself, if you turned it on).
-It needs "Stay without jinsb", which is on by default.
 
 ## Add your own tweak
 

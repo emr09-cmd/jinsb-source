@@ -1,0 +1,10 @@
+{
+ "id": "com.emr09.testapp",
+ "name": "Test App",
+ "version": "1.2",
+ "author": "emr09",
+ "description": "Step 1 towards a \"Test\" home screen icon: writes the icon methods of your iOS to the log. Shows no icon yet.",
+ "section": "Home Screen",
+ "prefs": [],
+ "script": "// Test App, step 1: a probe. It only reads: it writes to jinsb's log how this version of iOS makes and opens\n// home screen icons, which is needed to add a \"Test\" icon that lives in SpringBoard's memory alone.\n\nconst names = [\"SBIcon\", \"SBLeafIcon\", \"SBBookmarkIcon\", \"UIWebClip\", \"SBHIconModel\", \"SBIconModel\",\n  \"SBFolder\", \"SBRootFolder\", \"SBHIconManager\", \"SBIconController\"];\nconst wanted = /icon|datasource|launch|webclip|displayname|image|leaf/i;\n\nfor (const name of names) {\n  try {\n    const found = cls(name);\n    if (!found) { log(\"PROBE \" + name + \": no such class\"); continue; }\n    const lines = String(found._shortMethodDescription()).split(\"\\n\")\n      .filter(line => /^\\s*(in |[-+] )/.test(line) && (/^\\s*in /.test(line) || wanted.test(line)))\n      .map(line => line.trim().replace(/\\s*\\(0x[0-9a-f]+\\)\\s*$/i, \"\"));\n    for (let i = 0; i < lines.length; i += 20) log(\"PROBE \" + name + \"\\n\" + lines.slice(i, i + 20).join(\"\\n\"));\n  } catch (e) {\n    log(\"PROBE \" + name + \" failed: \" + String(e));\n  }\n}\nlog(\"PROBE done\");\n"
+}

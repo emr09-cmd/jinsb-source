@@ -1,8 +1,8 @@
 {
   "id": "com.emr09.testapp",
   "name": "Test App",
-  "version": "1.1",
+  "version": "1.2",
   "author": "emr09",
   "section": "Home Screen",
-  "description": "Adds a \"Test\" icon to the home screen that says Hello World. Needs \"Stay without jinsb\" (on by default)."
+  "description": "Step 1 towards a \"Test\" home screen icon: writes the icon methods of your iOS to the log. Shows no icon yet."
 }
