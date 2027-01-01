@@ -1,0 +1,8 @@
+{
+  "id": "com.emr09.containers",
+  "name": "Containers (experimental)",
+  "version": "0.1",
+  "author": "emr09",
+  "section": "Apps",
+  "description": "Unofficial custom version inspired by Crane Lite; not the official tweak. Long press an app > Containers. Experimental: try it on an app you don't mind being logged out of. Needs \"Stay without jinsb\"."
+}

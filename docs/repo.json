@@ -3,14 +3,24 @@
  "description": "My own tweaks for jinsb.",
  "packages": [
   {
+   "id": "com.emr09.containers",
+   "name": "Containers (experimental)",
+   "version": "0.1",
+   "author": "emr09",
+   "description": "Unofficial custom version inspired by Crane Lite; not the official tweak. Long press an app > Containers. Experimental: try it on an app you don't mind being logged out of. Needs \"Stay without jinsb\".",
+   "section": "Apps",
+   "file": "packages/com.emr09.containers-0.1.json",
+   "sha256": "9d219dcb5b9c410202983317d737c3471f223305271521fe87cfe101444af313"
+  },
+  {
    "id": "com.emr09.testapp",
    "name": "Tweaks",
-   "version": "3.2",
+   "version": "3.3",
    "author": "emr09",
    "description": "Adds a \"Tweaks\" app icon that opens Hello World full screen. It is saved on the device as a web app until the tweak removes it. Needs \"Stay without jinsb\" (on by default) and internet to open.",
    "section": "Home Screen",
-   "file": "packages/com.emr09.testapp-3.2.json",
-   "sha256": "9aa70f2495c75a2f48ec83d509694d61aa07b06268ea747199d594eacbbbdbb8"
+   "file": "packages/com.emr09.testapp-3.3.json",
+   "sha256": "4133a5c9930be261bea30b6627f7c2e8702faeacfd6bafc4b55b9ae30364a3b7"
   }
  ]
 }

@@ -4,6 +4,7 @@ A source of tweaks for [jinsb](https://github.com/34306/jinsb).
 
 | tweak | what it does |
 |---|---|
+| Containers (experimental) | long press an app > Containers: open it with a separate data folder. Unofficial, inspired by Crane Lite; keychain is not separated |
 | Tweaks | a "Tweaks" icon that opens Hello World full screen, as a web app. Long press offers Remove App, with Delete App greyed out. Saved on the device, so it stays after a respring until the tweak removes it |
 
 ## Use it

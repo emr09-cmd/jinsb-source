@@ -125,22 +125,6 @@ hook(MENU, "shouldActivateApplicationShortcutItem:atIndex:forIconView:", (self, 
   return false;
 });
 
-// For the Containers tweak: which methods decide how an app is launched and where its data is. Read only.
-for (const name of ["FBProcessExecutionContext", "FBMutableProcessExecutionContext", "FBProcessManager", "FBApplicationProcess",
-  "FBSApplicationInfo", "FBApplicationInfo", "SBApplicationInfo", "SBApplication", "SBMainWorkspace", "RBSLaunchContext", "RBSLaunchRequest"]) {
-  try {
-    const found = cls(name);
-    if (!found) { log("PROBE3 " + name + ": no such class"); continue; }
-    const lines = String(found._shortMethodDescription()).split("\n")
-      .map(line => line.trim().replace(/\s*\(0x[0-9a-f]+\)\s*$/i, ""))
-      .filter(line => /^[-+] /.test(line) && /environment|launch|container|executioncontext|sandbox/i.test(line));
-    for (let i = 0; i < lines.length; i += 20) log("PROBE3 " + name + "\n" + lines.slice(i, i + 20).join("\n"));
-  } catch (e) {
-    log("PROBE3 " + name + " failed: " + String(e));
-  }
-}
-log("PROBE3 done");
-
 if (typeof callback !== "function") {
   log('turn on "Stay without jinsb" in the settings: the Tweaks icon needs it');
 } else {
