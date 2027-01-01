@@ -4,20 +4,19 @@ A source of tweaks for [jinsb](https://github.com/34306/jinsb).
 
 | tweak | what it does |
 |---|---|
-| test | press the power button 4 times, fast or slow (up to 3 seconds between presses), for a little animation |
+| Lens | press the power button 4 times: the screen freezes, circle something, Google Lens searches it. X closes |
 
-Stop at 4: with **Settings > Emergency SOS > Call with 5 Button Presses** on, one press more starts an
-emergency call. Turning it off while testing is safest.
+The circled part of the screen is sent to Google. Lens needs "Stay without jinsb".
 
 ## Use it
 
 1. In jinsb, open the Sources tab.
 2. Add `https://emr09-cmd.github.io/jinsb-source/`.
-3. Install **test** and tap Inject.
+3. Install **Lens** and tap Inject.
 
 ## Add your own tweak
 
-1. Copy `source/tweaks/Test` to `source/tweaks/<Name>`.
+1. Copy `source/tweaks/Lens` to `source/tweaks/<Name>`.
 2. Edit `package.json` (give it a new `id`) and `tweak.js`. The script functions are described in jinsb's
    [source_template/README.md](https://github.com/34306/jinsb/blob/main/source_template/README.md).
 3. Raise `version` when you change a tweak that is already published, then run `./build.sh` and push.
