@@ -3,7 +3,7 @@
 // Two ways of counting, each on its own, so that one of them works on any iOS:
 //   the button itself (methods of SpringBoard's lock button), and the screen going off / on.
 
-const PRESSES = 4, WINDOW = 3000;        // 4 presses within 3 seconds
+const PRESSES = 4, WINDOW = 5000;        // 4 presses within 5 seconds
 let on = true, busy = false, shown = null;
 let button = [], screen = [];
 
@@ -25,18 +25,32 @@ function fire(how) {
   if (busy) return;
   busy = true;
   log("4 presses (" + how + ")");
-  after(0.5, () => {
+  after(0.6, () => play(0));
+}
+
+// The last press may have turned the screen off, or it is still on its way on: wake it, and draw only once it is on.
+function play(tries) {
+  if (!isOn() && tries < 6) {
     try { wake(); } catch (e) { log("could not wake the screen: " + String(e)); }
-    after(0.4, () => {
-      try { animate(); } catch (e) { log("animation failed: " + String(e)); busy = false; }
-    });
+    after(0.5, () => play(tries + 1));
+    return;
+  }
+  after(0.3, () => {
+    log("drawing, screen on: " + isOn() + ", wake tries: " + tries);
+    try { animate(); } catch (e) { log("animation failed: " + String(e)); busy = false; }
   });
+}
+
+function isOn() {
+  try { return !!cls("SBBacklightController").sharedInstance().screenIsOn(); }
+  catch (e) { return true; }                           // this iOS does not say
 }
 
 // ---- counting ----
 function pressed() {
   if (!on || busy) return;
   button = count(button, 80);
+  log("button press " + button.length);
   if (button.length >= PRESSES) fire("button");
 }
 
@@ -58,6 +72,7 @@ if (typeof onPost === "function") {
   onPost("com.apple.springboard.hasBlankedScreen", () => {
     if (!on || busy) return;
     screen = count(screen, 80);
+    log("screen change " + screen.length);
     if (screen.length >= PRESSES) fire("screen");
   });
 }
