@@ -1,8 +1,0 @@
-{
-  "id": "com.emr09.testapp",
-  "name": "Tweaks",
-  "version": "4.0",
-  "author": "emr09",
-  "section": "Home Screen",
-  "description": "The Tweaks app on your home screen. Containers (unofficial, inspired by Crane Lite) is loaded and managed inside the app. Containers swaps app data: back up what matters. Needs \"Stay without jinsb\"."
-}

@@ -1,0 +1,8 @@
+{
+  "id": "com.emr09.test",
+  "name": "test",
+  "version": "1.0",
+  "author": "emr09",
+  "description": "Press the power button 5 times for a little animation. Turn off Emergency SOS \"Call with 5 Presses\" first.",
+  "section": "Fun"
+}

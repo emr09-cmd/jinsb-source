@@ -4,19 +4,20 @@ A source of tweaks for [jinsb](https://github.com/34306/jinsb).
 
 | tweak | what it does |
 |---|---|
-| Tweaks | a "Tweaks" icon that opens Hello World full screen, as a web app. Long press offers Remove App, with Delete App greyed out. Saved on the device, so it stays after a respring until the tweak removes it |
+| test | press the power button 5 times (within 3 seconds) for a little animation |
 
-Containers (unofficial, inspired by Crane Lite) is part of Tweaks: load it in the Tweaks app. It swaps an app's data folders; keychain and app group data are not swapped.
+Before using it, turn off **Settings > Emergency SOS > Call with 5 Button Presses**, or the presses can start an
+emergency call.
 
 ## Use it
 
 1. In jinsb, open the Sources tab.
 2. Add `https://emr09-cmd.github.io/jinsb-source/`.
-3. Install **Test App** and tap Inject.
+3. Install **test** and tap Inject.
 
 ## Add your own tweak
 
-1. Copy `source/tweaks/TestApp` to `source/tweaks/<Name>`.
+1. Copy `source/tweaks/Test` to `source/tweaks/<Name>`.
 2. Edit `package.json` (give it a new `id`) and `tweak.js`. The script functions are described in jinsb's
    [source_template/README.md](https://github.com/34306/jinsb/blob/main/source_template/README.md).
 3. Raise `version` when you change a tweak that is already published, then run `./build.sh` and push.

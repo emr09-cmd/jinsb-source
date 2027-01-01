@@ -3,14 +3,14 @@
  "description": "My own tweaks for jinsb.",
  "packages": [
   {
-   "id": "com.emr09.testapp",
-   "name": "Tweaks",
-   "version": "4.0",
+   "id": "com.emr09.test",
+   "name": "test",
+   "version": "1.0",
    "author": "emr09",
-   "description": "The Tweaks app on your home screen. Containers (unofficial, inspired by Crane Lite) is loaded and managed inside the app. Containers swaps app data: back up what matters. Needs \"Stay without jinsb\".",
-   "section": "Home Screen",
-   "file": "packages/com.emr09.testapp-4.0.json",
-   "sha256": "1dc563ae2456dc00ac2fa0b5d1389c6e95f23c0288f08c40d61b55d3493561a0"
+   "description": "Press the power button 5 times for a little animation. Turn off Emergency SOS \"Call with 5 Presses\" first.",
+   "section": "Fun",
+   "file": "packages/com.emr09.test-1.0.json",
+   "sha256": "c39c84ec4af64bf1b607e429f88757053f21102ed6a66123db6d9cf55303f34c"
   }
  ]
 }
