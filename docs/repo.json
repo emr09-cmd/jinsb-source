@@ -1,0 +1,16 @@
+{
+ "name": "My Source",
+ "description": "My own tweaks for jinsb.",
+ "packages": [
+  {
+   "id": "com.emr09.testapp",
+   "name": "Test App",
+   "version": "1.0",
+   "author": "emr09",
+   "description": "Adds a \"Test\" icon to the home screen that says Hello World. Needs \"Stay without jinsb\" (on by default).",
+   "section": "Home Screen",
+   "file": "packages/com.emr09.testapp-1.0.json",
+   "sha256": "1bee56468f823e57fb836537da046fc45a02c04efdf109a8d21f6089150ab17f"
+  }
+ ]
+}
