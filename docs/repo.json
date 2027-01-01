@@ -3,17 +3,6 @@
  "description": "My own tweaks for jinsb.",
  "packages": [
   {
-   "id": "com.emr09.appstoretheme",
-   "name": "AppStoreTheme",
-   "version": "1.1",
-   "author": "emr09",
-   "description": "Forces Dark Mode in the App Store app and greys out the Arcade tab.",
-   "section": "Apps",
-   "app": "com.apple.AppStore",
-   "file": "packages/com.emr09.appstoretheme-1.1.json",
-   "sha256": "b3ea6d5a594e6f9cdb73a7ceda160e8678013fc445455c79d57ca2c2ebfbe379"
-  },
-  {
    "id": "com.emr09.lens",
    "name": "Lens",
    "version": "2.2",
@@ -22,17 +11,6 @@
    "section": "Tools",
    "file": "packages/com.emr09.lens-2.2.json",
    "sha256": "d384eeda11718cca5edc79574f7d3b5c8a0396f0e47d39ee2ee8957bdf882fef"
-  },
-  {
-   "id": "com.emr09.telegraminfo",
-   "name": "TelegramInfo",
-   "version": "0.1",
-   "author": "emr09",
-   "description": "Probe only (nothing shown yet): reads whether the classes needed to add exact timestamps, IDs and file details exist on your Telegram build, and logs them. No hooks, so it cannot crash Telegram.",
-   "section": "Apps",
-   "app": "ph.telegra.Telegraph",
-   "file": "packages/com.emr09.telegraminfo-0.1.json",
-   "sha256": "b0f8040ddf435c2207c083ac1277b10ca5f43b25d9e16f9b2a5ea97a4273ab69"
   }
  ]
 }

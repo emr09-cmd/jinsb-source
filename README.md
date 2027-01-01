@@ -4,15 +4,13 @@ A source of tweaks for [jinsb](https://github.com/34306/jinsb).
 
 | tweak | what it does |
 |---|---|
-| Lens | press the power button 4 times: the screen freezes, circle something, Google Lens searches it. X closes |
-
-The circled part of the screen is sent to Google. Lens needs "Stay without jinsb".
+| Lens | press Volume Up/Down 4 times, any order: the screen freezes, circle something, Google Lens opens. X closes it |
 
 ## Use it
 
 1. In jinsb, open the Sources tab.
 2. Add `https://emr09-cmd.github.io/jinsb-source/`.
-3. Install **Lens** and tap Inject.
+3. Install **Lens** and tap Inject, with "Stay without jinsb" on.
 
 ## Add your own tweak
 
@@ -22,5 +20,3 @@ The circled part of the screen is sent to Google. Lens needs "Stay without jinsb
 3. Raise `version` when you change a tweak that is already published, then run `./build.sh` and push.
 
 `tools/make_source.py` is taken from jinsb (GPL-3.0).
-
-| AppStoreTheme | a theme for the App Store app (Dark Mode, accent colour) plus a hidden Arcade tab and a quick-jump-to-Search button. Install it under the Apps tab, choose App Store, tap Inject |
