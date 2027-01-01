@@ -1,43 +1,58 @@
-// test - press the power button 4 times for a little animation.
+// test - press the power button 4 times, fast or slow, for a little animation.
 //
 // Two ways of counting, each on its own, so that one of them works on any iOS:
 //   the button itself (methods of SpringBoard's lock button), and the screen going off / on.
 
-const PRESSES = 4, WINDOW = 5000;        // 4 presses within 5 seconds
-let on = true, busy = false, shown = null;
+const PRESSES = 4;
+const PAUSE = 3000;        // the count starts over only after this long without a press
+let on = true, shown = null, run = 0, wokeAt = 0;
 let button = [], screen = [];
+
+function reset() {
+  button = [];
+  screen = [];
+}
+
+function close() {
+  if (shown) shown.setHidden_(true);
+  shown = null;
+}
 
 onSwitch(state => {
   on = state;
-  button = [];
-  screen = [];
+  run++;
+  reset();
+  close();
 });
 
 function count(list, gap) {
-  const now = Date.now();
-  if (list.length && now - list[list.length - 1] < gap) return list;   // the same press, reported twice
-  return [...list.filter(t => now - t < WINDOW), now];
+  const now = Date.now(), last = list[list.length - 1];
+  if (list.length && now - last < gap) return list;    // the same press, reported twice
+  return list.length && now - last > PAUSE ? [now] : [...list, now];
 }
 
+// Starts at once. Four more presses while it is still playing start it again.
 function fire(how) {
-  button = [];
-  screen = [];
-  if (busy) return;
-  busy = true;
-  log("4 presses (" + how + ")");
-  after(0.6, () => play(0));
+  reset();
+  log(PRESSES + " presses (" + how + ")");
+  const me = ++run;
+  close();
+  play(me, 0);
 }
 
-// The last press may have turned the screen off, or it is still on its way on: wake it, and draw only once it is on.
-function play(tries) {
-  if (!isOn() && tries < 6) {
-    try { wake(); } catch (e) { log("could not wake the screen: " + String(e)); }
-    after(0.5, () => play(tries + 1));
-    return;
-  }
-  after(0.3, () => {
-    log("drawing, screen on: " + isOn() + ", wake tries: " + tries);
-    try { animate(); } catch (e) { log("animation failed: " + String(e)); busy = false; }
+// The last press may have turned the screen off: wake it, and draw as soon as it is on.
+function play(me, tries) {
+  after(0.1, () => {
+    if (me !== run) return;
+    // a press that turns the screen off takes a moment to show, so look again before drawing
+    if (!isOn() && tries < 20) {
+      try { wake(); } catch (e) { log("could not wake the screen: " + String(e)); }
+      play(me, tries + 1);
+      return;
+    }
+    if (tries < 2) { play(me, tries + 1); return; }
+    log("drawing, screen on: " + isOn() + ", tries: " + tries);
+    try { animate(me); } catch (e) { log("animation failed: " + String(e)); }
   });
 }
 
@@ -48,8 +63,8 @@ function isOn() {
 
 // ---- counting ----
 function pressed() {
-  if (!on || busy) return;
-  button = count(button, 80);
+  if (!on) return;
+  button = count(button, 60);
   log("button press " + button.length);
   if (button.length >= PRESSES) fire("button");
 }
@@ -70,8 +85,8 @@ log("button methods hooked: " + hooked);
 
 if (typeof onPost === "function") {
   onPost("com.apple.springboard.hasBlankedScreen", () => {
-    if (!on || busy) return;
-    screen = count(screen, 80);
+    if (!on || Date.now() - wokeAt < 700) return;      // our own wake is not a press
+    screen = count(screen, 60);
     log("screen change " + screen.length);
     if (screen.length >= PRESSES) fire("screen");
   });
@@ -79,6 +94,7 @@ if (typeof onPost === "function") {
 
 // ---- the animation ----
 function wake() {
+  wokeAt = Date.now();
   const backlight = cls("SBBacklightController");
   if (backlight) backlight.sharedInstance().turnOnScreenFullyWithBacklightSource_(1);
 }
@@ -91,7 +107,7 @@ function keyframes(layer, path, values, times, seconds) {
   layer.addAnimation_forKey_(a, path);
 }
 
-function animate() {
+function animate(me) {
   const list = views("SBIconListView")[0];
   if (!list) throw new Error("no window to draw in");
   const bounds = cls("UIScreen").mainScreen().bounds();
@@ -138,8 +154,6 @@ function animate() {
   keyframes(card.layer(), "opacity", [0, 1, 1, 0], [0, 0.1, 0.85, 1], 2.4);
 
   after(2.5, () => {
-    window.setHidden_(true);
-    shown = null;
-    busy = false;
+    if (me === run) close();
   });
 }
