@@ -1,4 +1,4 @@
-// Test App - a "Test" icon that opens in its own full-screen window, with a card in the app switcher.
+// Tweaks - a "Tweaks" icon that opens in its own full-screen window, with a card in the app switcher.
 //
 // It is a full-screen web app: iOS runs hello.html in its own process. For that iOS needs the web clip saved on the
 // device, so the icon is still there after a respring. Switching the tweak off, removing it or "Remove from Home
@@ -21,7 +21,7 @@ function makeClip() {
   step = "making the web clip";
   const clip = cls("UIWebClip").alloc().init();
   clip.setIdentifier_(IDENTIFIER);
-  clip.setTitle_("Test");
+  clip.setTitle_("Tweaks");
   clip.setPageURL_(cls("NSURL").URLWithString_(PAGE));
   step = "making it full screen";
   clip.setFullScreen_(true);
@@ -44,13 +44,17 @@ function add() {
     step = "adding it to the icon model";
     // after a respring iOS may have loaded it from the saved clip already
     icon = model().bookmarkIconForWebClipIdentifier_(IDENTIFIER);
+    if (icon && String(icon.displayName()) !== "Tweaks") {    // loaded under the old name
+      model().removeIcon_(icon);
+      icon = null;
+    }
     if (!icon) {
       icon = model().addBookmarkIconForWebClip_(clip);
       if (!icon) throw new Error("no icon came back");
       step = "placing it on the home screen";
       manager().addNewIconToDesignatedLocation_options_(icon, 0);
     }
-    log("Test icon is on the home screen");
+    log("Tweaks icon is on the home screen");
   } catch (e) {
     failed = true;                                            // no second try until the tweak is switched again
     log("failed while " + step + ": " + String(e));
@@ -62,7 +66,7 @@ function remove() {
     if (icon) model().removeIcon_(icon);
     const clip = cls("UIWebClip").webClipWithIdentifier_(IDENTIFIER);
     if (clip) clip.removeFromDisk();
-    log("Test icon removed");
+    log("Tweaks icon removed");
   } catch (e) {
     log("could not remove it (delete the bookmark by hand): " + String(e));
   }
@@ -79,7 +83,7 @@ function askToRemove() {
   const list = views("SBIconListView")[0];
   if (!list) return;
   const Alert = cls("UIAlertController"), Action = cls("UIAlertAction");
-  const alert = Alert.alertControllerWithTitle_message_preferredStyle_('Remove "Test"?', "Removing from Home Screen hides the app. This app cannot be deleted.", 1);
+  const alert = Alert.alertControllerWithTitle_message_preferredStyle_('Remove "Tweaks"?', "Removing from Home Screen hides the app. This app cannot be deleted.", 1);
   alert.addAction_(Action.actionWithTitle_style_handler_("Remove from Home Screen", 0, callback(hide)));
   const erase = Action.actionWithTitle_style_handler_("Delete App", 2, null);
   erase.setEnabled_(false);                                   // greyed out
@@ -115,7 +119,7 @@ hook(MENU, "effectiveApplicationShortcutItemsForIconView:", (self, orig, view) =
   return [entry, ...items.filter(item => !isDelete(item))];   // first, as on any app
 });
 hook(MENU, "shouldActivateApplicationShortcutItem:atIndex:forIconView:", (self, orig, item, index, view) => {
-  // real apps use the same type: only Test's is taken over
+  // real apps use the same type: only this icon's is taken over
   if (!ours(view.icon()) || String(item.type()) !== removeType) return orig();
   after(0.4, askToRemove);                                    // once the menu has closed
   return false;
@@ -135,7 +139,7 @@ for (const name of ["SBIconView", "SBHIconManager", "SBIconController", "SBIcon"
 
 
 if (typeof callback !== "function") {
-  log('turn on "Stay without jinsb" in the settings: the Test icon needs it');
+  log('turn on "Stay without jinsb" in the settings: the Tweaks icon needs it');
 } else {
   add();
   every(5, add);

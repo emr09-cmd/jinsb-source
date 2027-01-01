@@ -4,13 +4,13 @@
  "packages": [
   {
    "id": "com.emr09.testapp",
-   "name": "Test App",
-   "version": "3.0",
+   "name": "Tweaks",
+   "version": "3.1",
    "author": "emr09",
-   "description": "Adds a \"Test\" app icon that opens Hello World full screen. It is saved on the device as a web app until the tweak removes it. Needs \"Stay without jinsb\" (on by default) and internet to open.",
+   "description": "Adds a \"Tweaks\" app icon that opens Hello World full screen. It is saved on the device as a web app until the tweak removes it. Needs \"Stay without jinsb\" (on by default) and internet to open.",
    "section": "Home Screen",
-   "file": "packages/com.emr09.testapp-3.0.json",
-   "sha256": "2de1a2694819a9e847580a6e02e3c8a1b87a8c26d189c1dc7b1d3ddec6142fb2"
+   "file": "packages/com.emr09.testapp-3.1.json",
+   "sha256": "66e73874ba56e1bb2162d60fcb5607f1495330619f048364c4a387695f5d4c99"
   }
  ]
 }
