@@ -12,7 +12,16 @@ const DEFAULT = 1, CUSTOM = 2;
 let ui = null;            // { window, chips: { 1: view, 2: view } }
 
 function locked() {
-  try { return views("CSCoverSheetView").length > 0; } catch (e) { return false; }
+  // CSCoverSheetView stays in the hierarchy even after unlock, just hidden - existence alone is not enough,
+  // it has to actually be on screen.
+  try {
+    for (const v of views("CSCoverSheetView")) {
+      if (v.isHidden()) continue;
+      if (v.alpha() < 0.01) continue;
+      return true;
+    }
+    return false;
+  } catch (e) { return false; }
 }
 
 const Panel = typeof newClass === "function" && newClass("JinsbSwitchUsersChip", "UIView", {
