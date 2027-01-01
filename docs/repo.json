@@ -5,12 +5,12 @@
   {
    "id": "com.emr09.lens",
    "name": "Lens",
-   "version": "2.0",
+   "version": "2.1",
    "author": "emr09",
    "description": "Press Volume Up/Down 4 times, any order: the screen freezes, circle something, Google Lens opens. X closes it.",
    "section": "Tools",
-   "file": "packages/com.emr09.lens-2.0.json",
-   "sha256": "55ea35532412d9ac1c7f19f48f8950f3584b8eb2c5137f47c129bf3d0b51f826"
+   "file": "packages/com.emr09.lens-2.1.json",
+   "sha256": "47580a2f00ad3d5baa9de08fd4ed98b9d0fe76498033bdb233370e7e0976d455"
   }
  ]
 }

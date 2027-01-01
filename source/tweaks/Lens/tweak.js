@@ -236,8 +236,17 @@ function pressed() {
 if (!Panel || typeof __jinsb === "undefined") {
   log('turn on "Stay without jinsb" in the settings: Lens needs it');
 } else {
-  let hooked = 0;
-  // Several names, because which one exists depends on the iOS version; any that hooks is enough.
+  // Which of these exist at all on this iOS (as a class), so the log says what is really there instead of guessing.
+  for (const name of [
+    "VolumeControl", "SBVolumeUpHardwareButton", "SBVolumeDownHardwareButton",
+    "SBVolumeUpHardwareButtonActions", "SBVolumeDownHardwareButtonActions",
+    "SBHardwareButton", "SBHardwareButtonSystem", "AVSystemController",
+    "SBLockHardwareButton", "SBLockHardwareButtonActions",
+  ]) {
+    log("Lens probe: class " + name + " " + (cls(name) ? "exists" : "MISSING"));
+  }
+
+  let hooked = 0, tried = [];
   for (const [name, selector] of [
     ["VolumeControl", "increaseVolume"],
     ["VolumeControl", "decreaseVolume"],
@@ -245,11 +254,19 @@ if (!Panel || typeof __jinsb === "undefined") {
     ["SBVolumeDownHardwareButton", "initialButtonDown:"],
     ["SBVolumeUpHardwareButtonActions", "performInitialButtonDownActions"],
     ["SBVolumeDownHardwareButtonActions", "performInitialButtonDownActions"],
+    ["SBVolumeUpHardwareButtonActions", "performButtonDownActions"],
+    ["SBVolumeDownHardwareButtonActions", "performButtonDownActions"],
+    ["SBHardwareButton", "buttonDown:"],
+    ["SBHardwareButton", "_buttonDown:"],
   ]) {
-    if (hook(name, selector, (self, orig) => { pressed(); return orig(); })) hooked++;
+    const ok = hook(name, selector, (self, orig) => { pressed(); return orig(); });
+    tried.push(name + " " + selector + ": " + (ok ? "hooked" : "failed"));
+    if (ok) hooked++;
   }
-  log("Lens: volume button methods hooked: " + hooked);
-  if (!hooked) safely("starting", () => { throw new Error("no volume button method found on this iOS"); });
+  log("Lens: volume button methods hooked: " + hooked + "\n" + tried.join("\n"));
+  if (!hooked) {
+    try { notice("Lens: could not find a volume button method on this iOS.\nCheck the jinsb log for \"Lens probe\"."); } catch (e) { }
+  }
 
   onSwitch(state => {
     on = state;
