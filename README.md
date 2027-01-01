@@ -8,8 +8,8 @@ A source of tweaks for [jinsb](https://github.com/34306/jinsb).
 
 ## Use it
 
-1. Push this repo to GitHub, then Settings > Pages > deploy from branch `main`, folder `/docs`.
-2. In jinsb, open the Sources tab and add `https://<user>.github.io/<repo>/`.
+1. In jinsb, open the Sources tab.
+2. Add `https://emr09-cmd.github.io/jinsb-source/`.
 3. Install **Test App** and tap Inject.
 
 The Test icon is drawn by the script; it is not an installed app, so it does not show in the App Library, Spotlight
