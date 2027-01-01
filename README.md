@@ -4,10 +4,10 @@ A source of tweaks for [jinsb](https://github.com/34306/jinsb).
 
 | tweak | what it does |
 |---|---|
-| test | press the power button 5 times (within 3 seconds) for a little animation |
+| test | press the power button 4 times (within 3 seconds) for a little animation |
 
-Before using it, turn off **Settings > Emergency SOS > Call with 5 Button Presses**, or the presses can start an
-emergency call.
+Stop at 4: with **Settings > Emergency SOS > Call with 5 Button Presses** on, one press more starts an
+emergency call. Turning it off while testing is safest.
 
 ## Use it
 

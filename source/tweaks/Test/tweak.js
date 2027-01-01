@@ -1,9 +1,9 @@
-// test - press the power button 5 times for a little animation.
+// test - press the power button 4 times for a little animation.
 //
 // Two ways of counting, each on its own, so that one of them works on any iOS:
 //   the button itself (methods of SpringBoard's lock button), and the screen going off / on.
 
-const PRESSES = 5, WINDOW = 3000;        // 5 presses within 3 seconds
+const PRESSES = 4, WINDOW = 3000;        // 4 presses within 3 seconds
 let on = true, busy = false, shown = null;
 let button = [], screen = [];
 
@@ -24,7 +24,7 @@ function fire(how) {
   screen = [];
   if (busy) return;
   busy = true;
-  log("5 presses (" + how + ")");
+  log("4 presses (" + how + ")");
   after(0.5, () => {
     try { wake(); } catch (e) { log("could not wake the screen: " + String(e)); }
     after(0.4, () => {
