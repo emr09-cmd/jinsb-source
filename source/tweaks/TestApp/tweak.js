@@ -102,26 +102,55 @@ function remove() {
   tile = null;
 }
 
-// Puts the icon on the first page with room, and moves it if something else has taken its place.
+// Writes to jinsb's log, once until something else happens.
+let said = "";
+function report(message) {
+  if (message !== said) log(message);
+  said = message;
+}
+
+// Whether the page is the one on screen (or was, before an app came up).
+function onScreen(list) {
+  const window = list.window();
+  if (!window) return false;
+  const [x, , w] = list.convertRect_toView_(list.bounds(), window), middle = x + w / 2;
+  return middle > 0 && middle < window.bounds()[2];
+}
+
+function show(parent, frame) {
+  if (tile && tile.frame()[2] !== frame[2]) remove();         // another icon size (another display)
+  if (!tile) tile = makeTile(frame[2]);
+  tile.setFrame_(frame);
+  parent.addSubview_(tile);
+}
+
+// Puts the icon in a free place of the page on screen. If that page is full, it floats above the dock instead.
 function place() {
   if (!on || !Tile) return;
-  if (tile && tile.superview() && tile.window()) {
-    const frame = tile.frame();
-    if (!others(tile.superview()).some(other => overlap(frame, other))) return;
-  }
-  for (const list of pages()) {
-    const frame = freeSlot(list);
-    if (!frame) continue;
-    if (tile && tile.frame()[2] !== frame[2]) remove();       // another icon size (another display)
-    if (!tile) tile = makeTile(frame[2]);
-    tile.setFrame_(frame);
-    list.addSubview_(tile);
+  const all = pages(), list = all.find(onScreen) || all[0];
+  if (!list) {
+    const seen = [...new Set(views("SBIconListView").map(v => String(v.iconLocation())))];
+    report("no home screen page found; icon lists seen: " + (seen.join(", ") || "none"));
     return;
   }
+  const parent = tile && tile.superview();
+  if (parent && tile.window() && !tile.window().isEqual_(parent)) {     // it has its place on a page
+    const frame = tile.frame();
+    if (!others(parent).some(other => overlap(frame, other))) return;
+  }
+  const frame = freeSlot(list);
+  if (frame) {
+    show(list, frame);
+    report("icon placed on page " + (all.indexOf(list) + 1) + " of " + all.length + " at " + Math.round(frame[0]) + ", " + Math.round(frame[1]));
+    return;
+  }
+  const window = list.window(), [, , w, h] = window.bounds(), size = iconSize(others(list));
+  show(window, [w - size - 20, h - size - 150, size, size]);
+  report("this page is full (" + Number(list.maximumIconCount()) + " places): the icon floats above the dock");
 }
 
 function safely() {
-  try { place(); } catch (e) { log("could not place the icon:", String(e)); }
+  try { place(); } catch (e) { report("could not place the icon: " + String(e)); }
 }
 
 if (!Tile) {

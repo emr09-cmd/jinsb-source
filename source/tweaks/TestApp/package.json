@@ -1,7 +1,7 @@
 {
   "id": "com.emr09.testapp",
   "name": "Test App",
-  "version": "1.0",
+  "version": "1.1",
   "author": "emr09",
   "section": "Home Screen",
   "description": "Adds a \"Test\" icon to the home screen that says Hello World. Needs \"Stay without jinsb\" (on by default)."
