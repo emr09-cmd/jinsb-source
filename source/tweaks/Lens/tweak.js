@@ -212,7 +212,7 @@ function note(source) {
   if (presses.length && now - presses[presses.length - 1].at > PAUSE) reset();
   // the same press, told a second time by the same method or by the other way of seeing it
   if (presses.some(x => x.source === source && now - x.at < 60)) return false;
-  const twin = presses.find(x => x.source !== source && !x.paired && now - x.at < (source === "screen" ? 600 : 250));
+  const twin = presses.find(x => x.source !== source && !x.paired && now - x.at < (source === "screen" ? 400 : 200));
   if (twin) { twin.paired = true; return false; }
   presses.push({ at: now, source, paired: false });
   log("press " + presses.length + " (" + source + ")");

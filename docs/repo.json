@@ -10,7 +10,7 @@
    "description": "Press the power button 4 times: the screen freezes, circle something and Google Lens searches it. The circled part is sent to Google.",
    "section": "Tools",
    "file": "packages/com.emr09.lens-1.1.json",
-   "sha256": "7731eb9a551e71ed951a197e557a88025253cc7d08890d18b2769c14aaf2e81d"
+   "sha256": "5416c254f4d85fcb37a7e496538cebe9fd2cafb46a727240f1d2d916c52f7af3"
   }
  ]
 }
