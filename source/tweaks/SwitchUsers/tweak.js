@@ -6,10 +6,12 @@
 // Important limit: this is a look only. iOS does not let a SpringBoard script create a second, separate user
 // account with its own apps and data - that is Apple's own "Shared iPad" feature, and it only exists on
 // supervised/MDM devices. So both names point at the exact same phone; only the picked name itself is
-// remembered (in "selectedUser"), nothing about the device changes.
+// remembered, nothing about the device changes. (setPref does not actually exist in this build of jinsb, so the
+// pick is kept in memory here instead - it lasts until the next respring, same as the rest of the tweak.)
 
 const DEFAULT = 1, CUSTOM = 2;
 let ui = null;            // { window, chips: { 1: view, 2: view } }
+let selectedUser = "Default";
 
 function locked() {
   // CSCoverSheetView stays in the hierarchy even after unlock, just hidden - existence alone is not enough,
@@ -46,19 +48,17 @@ function chip(tag, frame) {
 
 function paint() {
   if (!ui) return;
-  const selected = pref("selectedUser") || "Default";
   for (const [tag, name] of [[DEFAULT, "Default"], [CUSTOM, pref("customName") || "Custom"]]) {
     const c = ui.chips[tag], label = c.subviews()[0];
     label.setText_(name);
-    const on = name === selected;
+    const on = name === selectedUser;
     c.setBackgroundColor_(on ? cls("UIColor").whiteColor() : cls("UIColor").whiteColor().colorWithAlphaComponent_(0.25));
     label.setTextColor_(on ? cls("UIColor").blackColor() : cls("UIColor").whiteColor());
   }
 }
 
 function select(tag) {
-  const name = tag === CUSTOM ? (pref("customName") || "Custom") : "Default";
-  setPref("selectedUser", name);
+  selectedUser = tag === CUSTOM ? (pref("customName") || "Custom") : "Default";
   paint();
 }
 

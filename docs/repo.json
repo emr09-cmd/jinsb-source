@@ -15,12 +15,12 @@
   {
    "id": "com.emr09.switchusers",
    "name": "Switch Users",
-   "version": "1.1",
+   "version": "1.2",
    "author": "emr09",
    "description": "A Default / custom-name switcher that shows on the lock screen. Tap one, then unlock as normal. This is a visual picker only: iOS doesn't let a tweak create real separate accounts (that needs Apple's own Shared iPad / MDM supervision), so your data, apps and settings are the same either way - only the picked name is remembered.",
    "section": "Lock Screen",
-   "file": "packages/com.emr09.switchusers-1.1.json",
-   "sha256": "c412cf410c5192d983e9f577acdecadd38a6dde66337b872fc3238fc28589f0a"
+   "file": "packages/com.emr09.switchusers-1.2.json",
+   "sha256": "5432e85623dc79917960e71250c7f9fe9dec5fb6424096eff772895fad942cc3"
   }
  ]
 }
