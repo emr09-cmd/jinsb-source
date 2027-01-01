@@ -4,7 +4,7 @@ A source of tweaks for [jinsb](https://github.com/34306/jinsb).
 
 | tweak | what it does |
 |---|---|
-| Test App | a "Test" icon in the home screen grid that opens a Hello World screen. Made in memory only: gone when switched off, and after a respring |
+| Test App | a "Test" icon that opens Hello World full screen, as a web app. Long press offers Remove App, with Delete App greyed out. Saved on the device, so it stays after a respring until the tweak removes it |
 
 ## Use it
 
