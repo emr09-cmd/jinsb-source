@@ -5,13 +5,13 @@
   {
    "id": "com.emr09.appstoretheme",
    "name": "AppStoreTheme",
-   "version": "1.0",
+   "version": "1.1",
    "author": "emr09",
-   "description": "A theme and two extras for the App Store app: forced Dark Mode, an accent colour, a hidden Arcade tab, and a quick-jump-to-Search button.",
+   "description": "Forces Dark Mode in the App Store app and greys out the Arcade tab.",
    "section": "Apps",
    "app": "com.apple.AppStore",
-   "file": "packages/com.emr09.appstoretheme-1.0.json",
-   "sha256": "a5fbc3436555123b3f13f93a2d17f984b54b92bbdd23fe5426b0e51c6f7beb02"
+   "file": "packages/com.emr09.appstoretheme-1.1.json",
+   "sha256": "b3ea6d5a594e6f9cdb73a7ceda160e8678013fc445455c79d57ca2c2ebfbe379"
   },
   {
    "id": "com.emr09.lens",
