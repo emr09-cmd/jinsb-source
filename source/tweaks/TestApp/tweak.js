@@ -102,11 +102,11 @@ function askToRemove() {
   const list = views("SBIconListView")[0];
   if (!list) return;
   const Alert = cls("UIAlertController"), Action = cls("UIAlertAction");
-  const alert = Alert.alertControllerWithTitle_message_preferredStyle_('Remove "Test"?', "This app cannot be deleted. You can remove it from the Home Screen.", 1);
+  const alert = Alert.alertControllerWithTitle_message_preferredStyle_('Remove "Test"?', "Removing from Home Screen hides the app. This app cannot be deleted.", 1);
+  alert.addAction_(Action.actionWithTitle_style_handler_("Remove from Home Screen", 0, callback(hide)));
   const erase = Action.actionWithTitle_style_handler_("Delete App", 2, null);
   erase.setEnabled_(false);                                   // greyed out
   alert.addAction_(erase);
-  alert.addAction_(Action.actionWithTitle_style_handler_("Remove from Home Screen", 0, callback(hide)));
   alert.addAction_(Action.actionWithTitle_style_handler_("Cancel", 1, null));
   list.window().rootViewController().presentViewController_animated_completion_(alert, true, null);
 }
@@ -123,10 +123,14 @@ hook(MENU, "effectiveApplicationShortcutItemsForIconView:", (self, orig, view) =
   } else {
     entry = cls("SBSApplicationShortcutItem").alloc().init();
     entry.setType_(removeType);
-    entry.setIcon_(cls("SBSApplicationShortcutSystemPrivateIcon").alloc().initWithSystemImageName_("minus.circle"));
   }
   entry.setLocalizedTitle_("Remove App");
-  return [...items.filter(item => !isDelete(item)), entry];
+  try {                                                       // the symbol of the original: a minus in a circle
+    entry.setIcon_(cls("SBSApplicationShortcutSystemPrivateIcon").alloc().initWithSystemImageName_("minus.circle"));
+  } catch (e) {
+    log("no symbol for Remove App: " + String(e));
+  }
+  return [entry, ...items.filter(item => !isDelete(item))];      // first, as on any app
 });
 hook(MENU, "shouldActivateApplicationShortcutItem:atIndex:forIconView:", (self, orig, item, index, view) => {
   // other bookmarks use the same type: only Test's is taken over
