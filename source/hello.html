@@ -18,10 +18,10 @@
 <section>
   <h2>Containers</h2>
   <p>A custom, unofficial version inspired by Crane Lite. It is not the official tweak and is not made or supported by its developer.</p>
+  <button data-do="on">Load Containers</button>
   <button data-do="manage">Manage containers</button>
-  <button data-do="on">Turn on</button>
-  <button data-do="off">Turn off</button>
-  <p id="note">Needs Containers installed and injected in jinsb. The buttons use the clipboard, so they replace what you last copied.</p>
+  <button data-do="off">Unload Containers</button>
+  <p id="note">Load it first, then long press an app or use Manage containers. Tweaks must be injected in jinsb. The buttons use the clipboard, so they replace what you last copied.</p>
 </section>
 <script>
   for (const button of document.querySelectorAll("button")) button.onclick = () => {
