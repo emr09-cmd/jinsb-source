@@ -1,19 +1,27 @@
 // Containers - an unofficial take on per-app data containers, not Crane and not made by its developer.
 //
-// A container is a folder inside the app's own data. Picking one restarts the app with that folder as its home.
-// The ordinary icon tap is not touched, so that is always "Default". Keychain items (many logins) are NOT separated.
+// The app is closed and what is in its Documents, Library and tmp folders changes places with what the chosen
+// container holds. Only moves, never a delete (except "Delete a Container"). The app then keeps that data, also when
+// opened from its icon, until another one is chosen. Keychain items and app group folders are NOT swapped.
 
-const ITEM = "com.emr09.containers.menu", STORE = "emr09.containers", FOLDER = "emr09-containers";
+const ITEM = "com.emr09.containers.menu", STORE = "emr09.containers", STATE = "emr09.containers.state";
+const ROOT = ".emr09-containers", PARTS = ["Documents", "Library", "tmp"], OLD = "emr09-containers";
+let busy = false;
 
 const defaults = () => cls("NSUserDefaults").standardUserDefaults();
 const files = () => cls("NSFileManager").defaultManager();
-const all = () => defaults().objectForKey_(STORE) || {};
-const listFor = bundle => all()[bundle] || [];                // [{ id, name }]
-function save(bundle, list) {
-  const next = all();
-  next[bundle] = list;
-  defaults().setObject_forKey_(next, STORE);
+const read = key => defaults().objectForKey_(key) || {};
+function write(key, bundle, value) {
+  const next = read(key);
+  next[bundle] = value;
+  defaults().setObject_forKey_(next, key);
+  defaults().synchronize();
 }
+const listFor = bundle => read(STORE)[bundle] || [];          // [{ id, name }]
+const save = (bundle, list) => write(STORE, bundle, list);
+// { active: the container whose data is in place, from, to, phase: of a swap that has not finished }
+const stateFor = bundle => read(STATE)[bundle] || { active: "default" };
+const setState = (bundle, state) => write(STATE, bundle, state);
 
 // ---- boxes ----
 function present(alert) {
@@ -34,62 +42,115 @@ function safely(what, fn) {
   }
 }
 
-// ---- where a container is ----
-function home(bundle, id) {
+// ---- where things are ----
+function dataFolder(bundle) {
   const app = cls("SBApplicationController").sharedInstance().applicationWithBundleIdentifier_(bundle);
   const url = app && app.info().dataContainerURL();
   if (!url) throw new Error("no data folder for " + bundle);
-  return String(url.path()) + "/Library/" + FOLDER + "/" + id;
+  return String(url.path());
 }
-const count = path => (files().subpathsAtPath_(path) || []).length;
+const exists = path => !!files().fileExistsAtPath_(path);
+function makeFolder(path) {
+  files().createDirectoryAtPath_withIntermediateDirectories_attributes_error_(path, true, null, null);
+  if (!exists(path)) throw new Error("could not create " + path);
+}
+function inside(path) {
+  const found = files().contentsOfDirectoryAtPath_error_(path, null);
+  if (!found && exists(path)) throw new Error("could not list " + path);
+  return (found || []).map(String);
+}
 
-// ---- opening ----
-function launch(bundle, container) {
-  let environment = null, path = null, before = 0;
-  if (container) {
-    path = home(bundle, container.id);
-    for (const part of ["/Documents", "/Library/Preferences", "/Library/Caches", "/tmp"]) {
-      files().createDirectoryAtPath_withIntermediateDirectories_attributes_error_(path + part, true, null, null);
+// ---- the swap ----
+function move(from, to, done) {
+  if (!files().moveItemAtPath_toPath_error_(from, to, null)) throw new Error("could not move " + from + " to " + to);
+  done.push([from, to]);
+}
+// Everything in the parts of `source` goes to those of `target`. What is in the way is set aside, never overwritten.
+function moveAll(data, source, target, done) {
+  for (const part of PARTS) {
+    makeFolder(target + "/" + part);
+    for (const name of inside(source + "/" + part)) {
+      if (part === "Library" && name === OLD) continue;
+      const to = target + "/" + part + "/" + name;
+      if (exists(to)) {
+        const aside = data + "/" + ROOT + "/set-aside/" + Date.now() + "-" + done.length;
+        makeFolder(aside);
+        move(to, aside + "/" + name, done);
+      }
+      move(source + "/" + part + "/" + name, to, done);
     }
-    if (!files().fileExistsAtPath_(path + "/tmp")) throw new Error("could not create the container folder");
-    before = count(path);
-    environment = { HOME: path, CFFIXED_USER_HOME: path, TMPDIR: path + "/tmp/" };
   }
-  const service = cls("FBSSystemService").sharedService();
-  service.terminateApplication_forReason_andReport_withDescription_(bundle, 1, false, "Containers");
-  after(1, () => safely("opening the app", () => {
-    const options = environment ? { __DebugOptions: { __Environment: environment } } : {};
-    service.openApplication_options_withResult_(bundle, options, null);    // a plain dictionary
-    log("asked to open " + bundle + " in " + (container ? container.name : "Default"));
-    if (container) after(8, () => safely("checking the container", () => {
-      const written = count(path) - before;
-      log(written > 0 ? "WORKS: the app wrote " + written + " item(s) into the container"
-        : before > 5 ? "nothing new in the container this time"
-        : "DID NOT WORK: the app wrote nothing into the container, so it is using Default");
-    }));
-  }));
+}
+const kept = (data, id) => data + "/" + ROOT + "/" + id;
+
+// Carries out, or finishes, the swap that the state describes. A failure puts back what this call has moved.
+function finishSwap(bundle) {
+  const state = stateFor(bundle);
+  if (!state.phase) return;
+  const data = dataFolder(bundle), done = [];
+  try {
+    if (state.phase === "out") {
+      moveAll(data, data, kept(data, state.from), done);
+      setState(bundle, { active: state.active, from: state.from, to: state.to, phase: "in" });
+    }
+    moveAll(data, kept(data, state.to), data, done);
+    for (const part of ["Documents", "Library/Preferences", "Library/Caches", "tmp"]) makeFolder(data + "/" + part);
+    setState(bundle, { active: state.to });
+  } catch (e) {
+    let stuck = 0;
+    for (const [from, to] of done.reverse()) if (!files().moveItemAtPath_toPath_error_(to, from, null)) stuck++;
+    if (!stuck) setState(bundle, state.phase === "out" ? { active: state.active } : state);
+    throw new Error(String(e) + (stuck ? " (" + stuck + " item(s) could not be moved back; choose a container again to finish)" : " (put back as it was)"));
+  }
+}
+
+function close(bundle) {
+  cls("FBSSystemService").sharedService().terminateApplication_forReason_andReport_withDescription_(bundle, 1, false, "Containers");
+}
+
+function launch(bundle, id) {
+  if (busy) return;
+  busy = true;
+  close(bundle);
+  after(1.5, () => {
+    safely("switching containers", () => {
+      finishSwap(bundle);                                     // one that was interrupted comes first
+      const active = stateFor(bundle).active;
+      if (active !== id) {
+        const data = dataFolder(bundle);
+        for (const part of PARTS) makeFolder(kept(data, active) + "/" + part);
+        setState(bundle, { active, from: active, to: id, phase: "out" });
+        finishSwap(bundle);
+        log("switched " + bundle + " from " + active + " to " + id);
+      }
+      cls("FBSSystemService").sharedService().openApplication_options_withResult_(bundle, {}, null);
+    });
+    busy = false;
+  });
 }
 
 // ---- the lists ----
-function create(bundle, appName) {
+function create(bundle) {
   const alert = box("New Container", "A name for it:", 1);
   alert.addTextFieldWithConfigurationHandler_(null);
   button(alert, "Create and Open", 0, () => {
     const name = String(alert.textFields()[0].text() || "").trim() || "Container " + (listFor(bundle).length + 1);
     const container = { id: "c" + Date.now(), name };
     save(bundle, [...listFor(bundle), container]);
-    launch(bundle, container);
+    launch(bundle, container.id);
   });
   button(alert, "Cancel", 1);
   present(alert);
 }
 
 function erase(bundle, appName) {
-  const alert = box("Delete a Container", "Its data for " + appName + " is erased for good.", 0);
+  const alert = box("Delete a Container", "Its data for " + appName + " is erased for good. The one in use is not listed.", 0);
+  const state = stateFor(bundle);
   for (const container of listFor(bundle)) {
+    if (container.id === state.active || (state.phase && (container.id === state.from || container.id === state.to))) continue;
     button(alert, "Delete " + container.name, 2, () => {
-      cls("FBSSystemService").sharedService().terminateApplication_forReason_andReport_withDescription_(bundle, 1, false, "Containers");
-      files().removeItemAtPath_error_(home(bundle, container.id), null);
+      const path = kept(dataFolder(bundle), container.id);
+      if (exists(path) && !files().removeItemAtPath_error_(path, null)) throw new Error("could not delete " + path);
       save(bundle, listFor(bundle).filter(c => c.id !== container.id));
     });
   }
@@ -98,11 +159,12 @@ function erase(bundle, appName) {
 }
 
 function choose(bundle, appName) {
-  const alert = box(appName + " Containers", "Unofficial custom version. Logins kept in the keychain are shared.", 0);
-  button(alert, "Default", 0, () => launch(bundle, null));
-  for (const container of listFor(bundle)) button(alert, container.name, 0, () => launch(bundle, container));
-  button(alert, "New Container…", 0, () => create(bundle, appName));
-  if (listFor(bundle).length) button(alert, "Delete a Container…", 2, () => erase(bundle, appName));
+  const active = stateFor(bundle).active, mark = id => id === active ? "✓ " : "";
+  const alert = box(appName + " Containers", "Unofficial custom version. The app stays in the one you pick. Keychain logins are shared.", 0);
+  button(alert, mark("default") + "Default", 0, () => launch(bundle, "default"));
+  for (const container of listFor(bundle)) button(alert, mark(container.id) + container.name, 0, () => launch(bundle, container.id));
+  button(alert, "New Container…", 0, () => create(bundle));
+  if (listFor(bundle).some(c => c.id !== active)) button(alert, "Delete a Container…", 2, () => erase(bundle, appName));
   button(alert, "Cancel", 1);
   present(alert);
 }
