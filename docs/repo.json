@@ -5,12 +5,12 @@
   {
    "id": "com.emr09.containers",
    "name": "Containers (experimental)",
-   "version": "0.4",
+   "version": "0.5",
    "author": "emr09",
-   "description": "Unofficial custom version inspired by Crane Lite; not the official tweak. Long press an app > Containers. It swaps the app's data: back up what matters, and switch to Default before removing this tweak. Needs \"Stay without jinsb\".",
+   "description": "Switching is turned off after data went missing. This version only reads the data folders and writes what is in them to the log. It moves and deletes nothing.",
    "section": "Apps",
-   "file": "packages/com.emr09.containers-0.4.json",
-   "sha256": "eae026314e0726c843c702fb6b92c79f747298a843eb34315aaaee2bc5bd1aea"
+   "file": "packages/com.emr09.containers-0.5.json",
+   "sha256": "d7ab07481f5ce83988b7ee84ce1d1b428769f7700fed2f8ac3f1a44f28cdb98f"
   },
   {
    "id": "com.emr09.testapp",
